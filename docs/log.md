@@ -2,6 +2,32 @@
 
 Newest entry first. One entry for every working session.
 
+## 6 December 2026, fifth session: sample return and the front page
+
+**Finished**
+
+- Blank 2025 IRS forms are in `tests/fixtures/irs-blank`: 1040 with Schedules 1, C and E, 1120-S with its K-1, 1065 with its K-1, 1120 and 4562. KD's Chrome downloaded them from irs.gov, because a build session cannot reach irs.gov.
+- First made-up sample return: `tests/fixtures/returns/harbor-street-bakery-1120s-2025-form-fields.pdf`, with its expected values beside it in a `.truth.json` file. `tools/make_sample_1120s.py` makes it and checks that the return adds up. The field names were matched to form lines by where they sit on the page. That same matching is how the form-field reader will work.
+- The front page from design v3 is now the real `index.html`, with a banner saying the check is not working yet. Three things were taken out: the broker plan line, the "Who is behind Lendro?" question and the contact email, because the first is off the roadmap and the other two were unfilled placeholders. The buyer question now says the first version is for owners.
+- The preview shows the front page: https://lendro-preview.lendro.workers.dev. Checked in a browser.
+
+**Not done, and why**
+
+- The preview was uploaded by hand through the Cloudflare connector. It leaves out a few links that lead nowhere yet, so it is not byte for byte the repository's build. Linking Cloudflare to this repository fixes that for good.
+- Inter, the design's typeface, is not loaded yet, so the page uses the device's own font. Self-hosting the font is a small task.
+- Samples for the other forms, and a second 1120-S saved as text on the page instead of form fields.
+
+**Next**
+
+1. The form-field reader for Form 1120-S, tested against the sample and its truth file.
+2. Samples for 1040, 1065 and 1120.
+3. Link Cloudflare to the repository so every push rebuilds the preview.
+
+**Questions for KD**
+
+- May Claude link Cloudflare to this GitHub repository in the Cloudflare dashboard, through Chrome? It asks GitHub to give Cloudflare read access to this one repository.
+- What should "Who is behind Lendro?" say, and which contact email goes in the footer?
+
 ## 6 December 2026, fourth session: the counter and the first preview
 
 **Finished**

@@ -2,9 +2,10 @@
  * Lendro's small service. It serves the built page and counts anonymous step signals.
  * It never receives a document or a number from one: see signal.js.
  *
- * Bindings: COUNTS (D1 database), PAGE (the built index.html, as text).
+ * Binding: COUNTS (D1 database). The built index.html is uploaded beside this file as the text module page.html.
  */
 
+import page from "./page.html";
 import { signalKey } from "./signal.js";
 
 const SECURITY_HEADERS = {
@@ -45,7 +46,7 @@ export default {
     }
 
     if (url.pathname === "/" && request.method === "GET") {
-      return respond(env.PAGE, 200, { "Content-Type": "text/html; charset=utf-8" });
+      return respond(page, 200, { "Content-Type": "text/html; charset=utf-8" });
     }
 
     return respond("Not found", 404, { "Content-Type": "text/plain; charset=utf-8" });

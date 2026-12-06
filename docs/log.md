@@ -2,6 +2,25 @@
 
 Newest entry first. One entry for every working session.
 
+## 6 December 2026, third session: design v3
+
+**Finished**
+
+- Design v3 is drawn: https://claude.ai/artifact/5nSaecaV1TKcT4LLvFocmh. The v2 design is untouched.
+- What changed from v2: three years on every screen and on both package pages; the SBA minimums beside the 1.25 bank target on the results screen; each loan marked business or household; a "this year so far" block with sales, profit, depreciation, interest and what the business owns and owes; a block for another business the owner has; "in the format lenders use"; the 30-day refund line.
+- The made-up third year for Harbor Street Bakery (2023): gross receipts 1,455,000, interest 27,400, depreciation 46,200, ordinary business income 181,400, cash available 255,000, personal tax 37,000, total assets 571,300, total liabilities 339,800.
+- The business or household choice settles the open design point in `docs/architecture.md`.
+
+**Next**
+
+1. Made-up sample returns for the test files.
+2. The checklist of factual claims on the current site.
+3. The visit counter and the first preview on Cloudflare.
+
+**Questions for KD**
+
+- None.
+
 ## 6 December 2026, second session: decisions made, the free check's maths
 
 **Finished**

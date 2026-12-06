@@ -41,7 +41,7 @@ The plan document wins wherever this file differs. Refresh this file when the pl
 9. GitHub stays on the free plan for now. The lock on `main` is decided before launch.
 10. Insurance quotes before the first paid sale.
 
-Claude draws the first four as design v3 for KD to look at. The v2 design stays untouched.
+Design v3 has the first four in it and is what gets built: https://claude.ai/artifact/5nSaecaV1TKcT4LLvFocmh. The v2 design stays untouched.
 
 ## Phases
 

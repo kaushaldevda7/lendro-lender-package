@@ -2,6 +2,31 @@
 
 Newest entry first. One entry for every working session.
 
+## 6 December 2026, fourth session: the counter and the first preview
+
+**Finished**
+
+- The anonymous counter, in `worker/`. `signal.js` accepts only a step name from a fixed list, plus a form name and tax year from fixed lists for file events. Anything else is refused, so no document, name or number can be sent. 41 tests pass.
+- Cloudflare, in KD's account: the workers.dev name `lendro`, a D1 database `lendro-counts` with one table, and a Worker `lendro-preview` that serves the built page and the counter. It was put up through the Cloudflare connector, not from this repository, so it is not yet tied to pushes.
+- Preview: https://lendro-preview.lendro.workers.dev. Tested from a browser: the page loads, a good signal is counted, a signal carrying an extra number is refused. The test counts were deleted.
+- The checklist of claims on the current site is in the plan for KD to tick. It covers the front page and the platform page.
+
+**Not done, and why**
+
+- Made-up sample returns. The blank IRS forms cannot be downloaded from a build session: irs.gov is not reachable from here. They need to come in another way, such as KD adding irs.gov to the allowed sites, or attaching the four PDFs.
+- The preview is not rebuilt on each push. Tying Cloudflare to the repository is a step in the Cloudflare dashboard.
+- The rest of the current site's pages have not been read for claims.
+
+**Next**
+
+1. Sample returns, once the blank forms are available.
+2. The form readers (Phase 2), starting with Form 1120-S.
+3. Read the remaining pages of the current site for claims.
+
+**Questions for KD**
+
+- May build sessions download the blank forms from irs.gov? Yes means adding irs.gov to the allowed sites in Claude's settings, or attaching the PDFs.
+
 ## 6 December 2026, third session: design v3
 
 **Finished**

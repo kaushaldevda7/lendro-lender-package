@@ -41,4 +41,5 @@ Adding a dependency needs a line in this file saying why. The fewer, the better:
 
 ## Open design points
 
-- **Business debts and household debts.** SBA counts every business debt in business coverage. The approved v2 design lists all of the owner's loans together and counts the ones that stay in place only in global coverage. The engine already takes the two kinds separately. The Loan step needs a "business or household" choice for each loan. This belongs with the fuller "this year so far" block in the plan's new decisions list.
+- **Preview hosting.** The Worker `lendro-preview` and the D1 database `lendro-counts` were created through the Cloudflare connector. They are not yet rebuilt from this repository on each push.
+- **Business debts and household debts.** Settled in design v3: each loan is marked business or household. Background: SBA counts every business debt in business coverage. The approved v2 design lists all of the owner's loans together and counts the ones that stay in place only in global coverage. The engine already takes the two kinds separately. The Loan step needs a "business or household" choice for each loan. This belongs with the fuller "this year so far" block in the plan's new decisions list.

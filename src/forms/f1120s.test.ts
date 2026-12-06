@@ -48,7 +48,7 @@ describe("Form 1120-S, page 1, saved with form fields", () => {
   });
 
   it("reads a blank form as empty lines, not as zeros", async () => {
-    const page = await firstPage("tests/fixtures/irs-blank/f1120s.pdf");
+    const page = await firstPage("tests/fixtures/irs-blank/2025/f1120s.pdf");
     const found = readF1120SPage1(page);
     expect(found.missing).toEqual([]);
     expect(found.lines.grossReceipts?.amount).toBeNull();
@@ -56,7 +56,7 @@ describe("Form 1120-S, page 1, saved with form fields", () => {
   });
 
   it("does not take another form for a 1120-S", async () => {
-    const page = await firstPage("tests/fixtures/irs-blank/f1065.pdf");
+    const page = await firstPage("tests/fixtures/irs-blank/2025/f1065.pdf");
     expect(isF1120SPage1(page)).toBe(false);
   });
 });

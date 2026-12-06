@@ -2,6 +2,29 @@
 
 Newest entry first. One entry for every working session.
 
+## 6 December 2026, ninth session: the K-1 reader, and blank forms sorted by year
+
+**Finished**
+
+- The reader for Schedule K-1 (Form 1120-S): `src/forms/f1120sK1.ts`. It finds the owner's share of the business (box G), ordinary business income (box 1) and distributions (box 16, code D). On a K-1 the words sit above the amount, not beside it, so it has its own rule for that.
+- A made-up K-1 for the one owner of Harbor Street Bakery, with a truth file: 100% share, 184,200 income (the same as line 22 of the return), 120,000 distributions. `tools/make_sample_1120s_k1.py` makes it.
+- Tested: the sample matches its truth file, blank 2025 and 2026 K-1s read as empty, and it is not confused with the return, a partnership K-1 or a 1040. 54 tests pass.
+
+**A correction to the fifth entry**
+
+- That entry called the blank forms "2025". Six of them were the 2026 versions: Form 1040, Schedules 1, C and E, and both K-1s. No test result was wrong because of it. The 2025 versions of those six are now downloaded as well, through KD's Chrome, and the blanks are kept in `irs-blank/2025` and `irs-blank/2026`.
+
+**Next**
+
+1. A second 1120-S sample saved as text on the page, and the reader for that kind.
+2. Samples and readers for 1040, 1065 and 1120.
+3. Join the three 1120-S readers into one result for the check.
+
+**Questions for KD**
+
+- Is the "Who is behind Lendro?" wording right as written? Yes or no.
+- Will KD add hello@lendro.ai to the lendro.ai mailbox before launch? Yes or no.
+
 ## 6 December 2026, eighth session: Cloudflare linked, who is behind Lendro
 
 **Finished**

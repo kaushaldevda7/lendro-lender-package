@@ -43,7 +43,7 @@ describe("Form 1120-S, Schedule L, saved with form fields", () => {
   });
 
   it("reads a blank balance sheet as empty, with no total", async () => {
-    const all = await pages("tests/fixtures/irs-blank/f1120s.pdf");
+    const all = await pages("tests/fixtures/irs-blank/2025/f1120s.pdf");
     const found = readF1120SScheduleL(all.find(isF1120SScheduleL)!);
     expect(found.missing).toEqual([]);
     expect(found.totalLiabilities).toEqual({ beginningOfYear: null, endOfYear: null });

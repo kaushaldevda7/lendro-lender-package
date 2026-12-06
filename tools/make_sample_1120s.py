@@ -7,7 +7,7 @@ Nothing here comes from a real business or a real return.
 import json
 from pypdf import PdfReader, PdfWriter
 
-BLANK = "tests/fixtures/irs-blank/f1120s.pdf"
+BLANK = "tests/fixtures/irs-blank/2025/f1120s.pdf"
 OUT = "tests/fixtures/returns/harbor-street-bakery-1120s-2025-form-fields.pdf"
 TRUTH = "tests/fixtures/returns/harbor-street-bakery-1120s-2025.truth.json"
 

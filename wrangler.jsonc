@@ -1,0 +1,13 @@
+{
+  // The preview service. Cloudflare builds and deploys it from the dev branch.
+  "name": "lendro-preview",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    { "binding": "COUNTS", "database_name": "lendro-counts", "database_id": "150f662f-939c-415f-87d7-ab84f58453a4" }
+  ],
+  // The built page is bundled into the service as text.
+  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }]
+}

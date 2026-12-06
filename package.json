@@ -12,11 +12,16 @@
     "build": "vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "check": "npm run typecheck && npm test && npm run build"
+    "check": "npm run typecheck && npm test && npm run build",
+    "build:worker": "vite build && cp dist/index.html worker/page.html"
   },
   "devDependencies": {
+    "@types/node": "26.6.11",
     "typescript": "7.0.2",
     "vite": "8.4.1",
     "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "pdfjs-dist": "6.5.438"
   }
 }

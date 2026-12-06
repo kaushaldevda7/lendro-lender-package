@@ -19,7 +19,8 @@ A user's tax returns and typed numbers never leave their computer. So all readin
 
 - TypeScript, Vite and Vitest, pinned to exact versions in `package.json`.
 - Screens: Preact, added at the start of Phase 3. It is small and close to plain HTML, which suits the approved design.
-- PDF reading: pdf.js, added in Phase 2.
+- PDF reading: `pdfjs-dist` (pdf.js), the one runtime dependency so far. It opens the user's PDF in their own browser. Only `src/readers/pdfjs.ts` touches it.
+- `@types/node` is for the tests only, which read sample files from disk.
 - PDF and Excel writing: chosen at the start of Phase 4.
 
 Adding a dependency needs a line in this file saying why. The fewer, the better: each one is code that runs next to a user's tax return.
@@ -41,5 +42,5 @@ Adding a dependency needs a line in this file saying why. The fewer, the better:
 
 ## Open design points
 
-- **Preview hosting.** The Worker `lendro-preview` and the D1 database `lendro-counts` were created through the Cloudflare connector. They are not yet rebuilt from this repository on each push.
+- **Preview hosting.** `wrangler.jsonc` describes the preview service. Cloudflare's build runs `npm ci && npm run build:worker`, then `npx wrangler deploy`, from the `dev` branch.
 - **Business debts and household debts.** Settled in design v3: each loan is marked business or household. Background: SBA counts every business debt in business coverage. The approved v2 design lists all of the owner's loans together and counts the ones that stay in place only in global coverage. The engine already takes the two kinds separately. The Loan step needs a "business or household" choice for each loan. This belongs with the fuller "this year so far" block in the plan's new decisions list.

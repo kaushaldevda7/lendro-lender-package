@@ -2,6 +2,24 @@
 
 Newest entry first. One entry for every working session.
 
+## 6 December 2026, sixth session: the first form reader
+
+**Finished**
+
+- The Form 1120-S reader for returns saved with form fields: `src/readers` and `src/forms/f1120s.ts`. It finds gross receipts, officer compensation, interest, depreciation and ordinary business income by the words printed on each row, not by field names or line numbers, and records where each number came from.
+- Tested against the made-up sample return and its truth file: every line matches, and the three add-backs give the design's 248,500. A blank form reads as empty, not zero. A Form 1065 is not taken for a 1120-S. 46 tests pass.
+- `wrangler.jsonc` and `npm run build:worker`, so Cloudflare can build the preview from this repository. A dry run bundles cleanly.
+
+**Next**
+
+1. The balance sheet lines (Schedule L) and the K-1 for Form 1120-S.
+2. A second 1120-S sample saved as text on the page, and the reader for that kind.
+3. Samples and readers for 1040, 1065 and 1120.
+
+**Questions for KD**
+
+- What should "Who is behind Lendro?" say, and which contact email goes in the footer?
+
 ## 6 December 2026, fifth session: sample return and the front page
 
 **Finished**

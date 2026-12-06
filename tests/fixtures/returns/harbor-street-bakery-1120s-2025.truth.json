@@ -24,5 +24,35 @@
     "20": 32400,
     "21": 606900,
     "22": 184200
+  },
+  "scheduleL": {
+    "15": {
+      "beginningOfYear": 598100,
+      "endOfYear": 612400
+    },
+    "16": {
+      "beginningOfYear": 44800,
+      "endOfYear": 41200
+    },
+    "17": {
+      "beginningOfYear": 37900,
+      "endOfYear": 38500
+    },
+    "18": {
+      "beginningOfYear": 24300,
+      "endOfYear": 22400
+    },
+    "20": {
+      "beginningOfYear": 214500,
+      "endOfYear": 196600
+    },
+    "27": {
+      "beginningOfYear": 598100,
+      "endOfYear": 612400
+    }
+  },
+  "totalLiabilities": {
+    "beginningOfYear": 321500,
+    "endOfYear": 298700
   }
 }

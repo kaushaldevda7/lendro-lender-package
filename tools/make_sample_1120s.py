@@ -36,6 +36,16 @@ LINES = {
     "22": ("f1_40[0]", 184200),
 }
 
+# Schedule L, page 4: line -> (beginning of year field, end of year field, beginning value, end value)
+SCHEDULE_L = {
+    "15": ("f4_78[0]", "f4_80[0]", 598100, 612400),
+    "16": ("f4_82[0]", "f4_84[0]", 44800, 41200),
+    "17": ("f4_86[0]", "f4_88[0]", 37900, 38500),
+    "18": ("f4_90[0]", "f4_92[0]", 24300, 22400),
+    "20": ("f4_98[0]", "f4_100[0]", 214500, 196600),
+    "27": ("f4_126[0]", "f4_128[0]", 598100, 612400),
+}
+
 def show(value):
     return f"{value:,}" if isinstance(value, int) else value
 
@@ -47,17 +57,27 @@ assert n["6"] == n["3"]
 assert n["21"] == sum(n[k] for k in ["7", "8", "9", "11", "12", "13", "14", "16", "18", "20"])
 assert n["22"] == n["6"] - n["21"]
 
+assert sum(SCHEDULE_L[k][2] for k in ["16", "17", "18", "20"]) == 321500
+assert sum(SCHEDULE_L[k][3] for k in ["16", "17", "18", "20"]) == 298700
+
 reader = PdfReader(BLANK)
 writer = PdfWriter()
 writer.append(reader)
 writer.update_page_form_field_values(
     writer.pages[0], {field: show(value) for field, value in LINES.values()}, auto_regenerate=False
 )
+page4 = {}
+for begin_field, end_field, begin, end in SCHEDULE_L.values():
+    page4[begin_field] = show(begin)
+    page4[end_field] = show(end)
+writer.update_page_form_field_values(writer.pages[3], page4, auto_regenerate=False)
 writer.set_need_appearances_writer(True)
 with open(OUT, "wb") as f:
     writer.write(f)
 
-truth = {"form": "1120-S", "taxYear": 2025, "madeUp": True, "lines": {k: v for k, (_, v) in LINES.items()}}
+truth = {"form": "1120-S", "taxYear": 2025, "madeUp": True, "lines": {k: v for k, (_, v) in LINES.items()},
+         "scheduleL": {k: {"beginningOfYear": b, "endOfYear": e} for k, (_, _, b, e) in SCHEDULE_L.items()},
+         "totalLiabilities": {"beginningOfYear": 321500, "endOfYear": 298700}}
 with open(TRUTH, "w") as f:
     json.dump(truth, f, indent=2)
     f.write("\n")

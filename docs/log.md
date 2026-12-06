@@ -2,6 +2,29 @@
 
 Newest entry first. One entry for every working session.
 
+## 6 December 2026, seventh session: the balance sheet reader
+
+**Finished**
+
+- The made-up sample return now has its balance sheet (Schedule L, page 4) filled in, and the truth file holds it: total assets 612,400 and total liabilities 298,700 at the end of the year, 598,100 and 321,500 at the beginning.
+- The Schedule L reader: `src/forms/f1120sScheduleL.ts`. It finds total assets and the six liability lines by the words printed on each row, takes the beginning and end of year columns, and adds the liability lines into total liabilities, which is not a line on the form.
+- Tested against the sample and its truth file: every line matches, and equity comes to 313,700 with 0.95 debt to worth, as in the approved design. A blank balance sheet reads as empty with no total. 49 tests pass.
+
+**Not finished**
+
+- Cloudflare is not linked to this repository yet. The GitHub page that asks for permission showed the account "kd-honorcapital", not "kaushaldevda7", which owns this repository. The request was cancelled and nothing was authorised.
+
+**Next**
+
+1. The K-1 for Form 1120-S.
+2. A second 1120-S sample saved as text on the page, and the reader for that kind.
+3. Samples and readers for 1040, 1065 and 1120.
+
+**Questions for KD**
+
+- Should Cloudflare be linked through the GitHub account kaushaldevda7? If yes, Chrome needs to be signed in to GitHub as that account first.
+- What should "Who is behind Lendro?" say, and which contact email goes in the footer?
+
 ## 6 December 2026, sixth session: the first form reader
 
 **Finished**

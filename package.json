@@ -1,0 +1,22 @@
+{
+  "name": "lendro-loan-package",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Lendro loan package tool: reads a borrower's own tax returns in the browser and prepares a package in the format lenders use.",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

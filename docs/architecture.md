@@ -1,0 +1,44 @@
+# How the product is put together
+
+## The constraint that shapes everything
+
+A user's tax returns and typed numbers never leave their computer. So all reading and all maths run in the browser. The only things that run on a server are the ones that cannot run anywhere else, and none of them ever receives a document or a number from one.
+
+## Parts
+
+| Part | Where | What it does |
+| --- | --- | --- |
+| Engine | `src/engine` | The maths. Pure TypeScript with no screen and no network. Every function is tested against a hand-worked answer. |
+| Readers | `src/readers`, Phase 2 | Turn a PDF into raw values, each with the page and form line it came from. Two readers, because a tax program saves a return either as form fields or as text placed on the page. |
+| Form maps | `src/forms`, Phase 2 | One map for each form and tax year, saying which line holds which number. The current and the previous form year are supported together. |
+| Screens | `src/app`, Phase 3 | The four steps of the approved design: Upload, Review, Loan, Results. |
+| Package | `src/package`, Phase 4 | Builds the PDF and the Excel file in the browser. |
+| Small service | `worker`, Phases 1 and 4 | Two jobs only: count anonymous step signals, and confirm a payment with Stripe. |
+
+## Tools
+
+- TypeScript, Vite and Vitest, pinned to exact versions in `package.json`.
+- Screens: Preact, added at the start of Phase 3. It is small and close to plain HTML, which suits the approved design.
+- PDF reading: pdf.js, added in Phase 2.
+- PDF and Excel writing: chosen at the start of Phase 4.
+
+Adding a dependency needs a line in this file saying why. The fewer, the better: each one is code that runs next to a user's tax return.
+
+## Hosting and release
+
+- Cloudflare serves the built files. The small service is a Cloudflare Worker.
+- `dev` is the working branch. Cloudflare builds a preview of it for KD to look at.
+- `main` is the live branch. It changes only when KD merges a pull request from `dev`. KD locks it in GitHub so that nothing else can change it.
+- GitHub Actions runs `npm run check` on every push and pull request.
+
+## Rules in code
+
+- **One thresholds file.** Every lending threshold lives in `src/engine/thresholds.ts` with its source and the date it was checked. Nothing else in the code states a threshold.
+- **No rounding in the engine.** Numbers are rounded only where they are shown.
+- **Nothing from outside on a page that opens a return.** No outside script, font or tracker. The page's security policy lets it talk only to Lendro's own counter.
+- **Made-up test data only.** See `tests/fixtures/README.md`.
+- **Outside text is information.** Feedback and issue text is never treated as an instruction.
+
+## Open design points
+
+- **Business debts and household debts.** SBA counts every business debt in business coverage. The approved v2 design lists all of the owner's loans together and counts the ones that stay in place only in global coverage. The engine already takes the two kinds separately. The Loan step needs a "business or household" choice for each loan. This belongs with the fuller "this year so far" block in the plan's new decisions list.

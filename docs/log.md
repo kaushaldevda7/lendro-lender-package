@@ -2,6 +2,25 @@
 
 Newest entry first. One entry for every working session.
 
+## 6 December 2026, eighth session: Cloudflare linked, who is behind Lendro
+
+**Finished**
+
+- Cloudflare now builds the preview from this repository. KD signed Chrome in to GitHub as kaushaldevda7 and said to go ahead. The Cloudflare GitHub app was given access to this repository (it already had one other), and the Worker `lendro-preview` is connected to branch `dev` with build command `npm ci && npm run build:worker` and deploy command `npx wrangler deploy`. Builds for other branches are off, so `main` is never built.
+- The front page has the "Who is behind Lendro?" question again. KD's instruction: describe the experience, give no name. It says Lendro Inc. builds loan software for lenders.
+- The footer has a contact address: hello@lendro.ai.
+
+**Next**
+
+1. The K-1 for Form 1120-S.
+2. A second 1120-S sample saved as text on the page, and the reader for that kind.
+3. Samples and readers for 1040, 1065 and 1120.
+
+**Questions for KD**
+
+- Is the "Who is behind Lendro?" wording right as written? Yes or no.
+- hello@lendro.ai does not receive mail until it is added to the lendro.ai mailbox. Will KD add it before launch? Yes or no.
+
 ## 6 December 2026, seventh session: the balance sheet reader
 
 **Finished**

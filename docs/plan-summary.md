@@ -28,7 +28,7 @@ The plan document wins wherever this file differs. Refresh this file when the pl
 9. lendro.ai stays the address and points to the new product at launch.
 10. The first version is for owners. Fields for people buying a business come next.
 
-## Waiting for KD's yes on 6 December 2026. Do not build these yet
+## Also decided by KD on 6 December 2026, after the operations research
 
 1. Three years of returns, not two.
 2. Show the SBA minimums (1.10 up to $350,000, 1.15 above, 1.0 with the owners included) beside the 1.25 bank target.
@@ -37,11 +37,11 @@ The plan document wins wherever this file differs. Refresh this file when the pl
 5. Keep the user's numbers in their own browser while they pay, cleared after the download, with a "delete now" button.
 6. Refunds within 30 days, no questions asked.
 7. Take the broker monthly plan off the roadmap for now.
-8. Pay a trademark lawyer to check the name Lendro before any brand spending.
-9. GitHub Pro, so the live branch can be locked on a private repository.
+8. Get a trademark lawyer's quote to check the name Lendro before launch. No spending now.
+9. GitHub stays on the free plan for now. The lock on `main` is decided before launch.
 10. Insurance quotes before the first paid sale.
 
-On a yes to the first four, Claude draws them as design v3. The v2 design stays untouched.
+Claude draws the first four as design v3 for KD to look at. The v2 design stays untouched.
 
 ## Phases
 

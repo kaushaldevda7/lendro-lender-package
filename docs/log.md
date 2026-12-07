@@ -2,6 +2,39 @@
 
 Newest entry first. One entry for every working session.
 
+## 7 December 2026, scheduled weekday session: Form 1065 and its K-1
+
+**Finished**
+
+- The reader for Form 1065, the partnership return: `src/forms/f1065.ts` (page 1), `src/forms/f1065ScheduleL.ts` (balance sheet), `src/forms/f1065K1.ts` (the partner's K-1) and `src/forms/f1065Return.ts` (a whole dropped file). It reads returns saved with form fields and returns printed as plain text.
+- From page 1: gross receipts (1a), guaranteed payments to partners (10), interest (15), depreciation (16c) and ordinary business income (23). From the K-1: the partner's share of profit at the end of the year (item J), box 1, total guaranteed payments (box 4c) and cash distributions (box 19, code A).
+- A made-up partnership sample with a truth file: Harbor Street Bakery LLC with two made-up partners, 60% and 40%. `tools/make_sample_1065.py` makes the return and both K-1s, and checks that they add up.
+- Hand-worked answers in the tests: cash available 184,200 + 41,500 + 22,800 = 248,500. Total liabilities at the end of the year 41,200 + 38,500 + 22,400 + 15,000 + 196,600 = 313,700. The two K-1s add up to the return: 110,520 + 73,680 = 184,200 and 60,000 + 36,000 = 96,000.
+- Blank Forms 1065 for 2023, 2024 and 2025, and blank K-1s for 2023 to 2026, all read as empty with every line found.
+- Reading traps tested: lines 16b and 16c share a row, and an empty 16c is never filled from 16b; a loss in brackets is negative; a share over 100% is asked about; box 19 counts only code A.
+- 22 new tests. `npm run check` passes.
+
+**Build decisions made in this session**
+
+- Owners' wages for a partnership are guaranteed payments to partners (line 10), the same way officer compensation is used for a corporation. They are not added back into the business's cash.
+- Depreciation is line 16c, the amount taken on page 1. Depreciation inside cost of goods sold (16b) is not added back, which matches how Form 1120-S is read and keeps the cash figure on the careful side.
+- Partners' capital is not counted as a liability. Loans from partners are.
+- The balance sheet rules for Form 1065 sit in their own file and repeat some of `scheduleL.ts`, because the live session asked for no other reader to be touched. The two can be joined later.
+
+**Not done, on purpose**
+
+- Form 1065 is not yet connected to the front door (`src/forms/readFile.ts`), the year figures or the Review step, so the preview still says "Form 1065 can't be read yet". Those files belong to today's live session. Connecting it is a small step: `isF1065File`, `readF1065Return` and `cashAvailableFromPartnership` are ready.
+
+**Next**
+
+1. Connect Form 1065 to the front door, the year figures and the Review step, and change the Upload wording.
+2. Use the 1120-S K-1 and Schedule E page 2 in the household figures.
+3. Phase 3 leftovers from the entry below, then Phase 4.
+
+**Questions for KD**
+
+- None new. The two questions in the entry below are still open.
+
 ## 7 December 2026, live session with KD watching: work in progress
 
 **Read this first if you are the scheduled weekday session.** A live session is building right now and will push to `dev` for several hours. To avoid doing the same task twice:

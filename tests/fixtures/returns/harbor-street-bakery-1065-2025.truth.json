@@ -1,0 +1,85 @@
+{
+  "form": "1065",
+  "taxYear": 2025,
+  "madeUp": true,
+  "lines": {
+    "name": "HARBOR STREET BAKERY LLC (MADE-UP SAMPLE, PARTNERSHIP)",
+    "ein": "00-0000000",
+    "F": 612400,
+    "I": "2",
+    "1a": 1412600,
+    "1b": 0,
+    "1c": 1412600,
+    "2": 621500,
+    "3": 791100,
+    "8": 791100,
+    "9": 268400,
+    "10": 96000,
+    "11": 14200,
+    "13": 72000,
+    "14": 31700,
+    "15": 22800,
+    "16a": 47900,
+    "16b": 6400,
+    "16c": 41500,
+    "18": 9600,
+    "19": 18300,
+    "21": 32400,
+    "22": 606900,
+    "23": 184200
+  },
+  "scheduleL": {
+    "14": {
+      "beginningOfYear": 598100,
+      "endOfYear": 612400
+    },
+    "15": {
+      "beginningOfYear": 44800,
+      "endOfYear": 41200
+    },
+    "16": {
+      "beginningOfYear": 37900,
+      "endOfYear": 38500
+    },
+    "17": {
+      "beginningOfYear": 24300,
+      "endOfYear": 22400
+    },
+    "19a": {
+      "beginningOfYear": 20000,
+      "endOfYear": 15000
+    },
+    "19b": {
+      "beginningOfYear": 214500,
+      "endOfYear": 196600
+    },
+    "21": {
+      "beginningOfYear": 256600,
+      "endOfYear": 298700
+    },
+    "22": {
+      "beginningOfYear": 598100,
+      "endOfYear": 612400
+    }
+  },
+  "totalLiabilities": {
+    "beginningOfYear": 341500,
+    "endOfYear": 313700
+  },
+  "k1s": [
+    {
+      "file": "partner-one",
+      "profitSharePercent": 60,
+      "ordinaryBusinessIncome": 110520,
+      "guaranteedPayments": 60000,
+      "distributions": 85260
+    },
+    {
+      "file": "partner-two",
+      "profitSharePercent": 40,
+      "ordinaryBusinessIncome": 73680,
+      "guaranteedPayments": 36000,
+      "distributions": 56840
+    }
+  ]
+}

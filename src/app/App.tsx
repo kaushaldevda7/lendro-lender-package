@@ -94,7 +94,16 @@ export function App() {
       )}
       {step === "Review" && <ReviewStep review={review} changes={changes} setChanges={setChanges} onBack={() => go("Upload")} onNext={() => go("Loan")} />}
       {step === "Loan" && <LoanStep form={form} setForm={setForm} onBack={() => go("Review")} onNext={() => go("Results")} />}
-      {step === "Results" && <ResultsStep review={review} changes={changes} form={form} setForm={setForm} onBack={() => go("Loan")} />}
+      {step === "Results" && (
+        <ResultsStep
+          review={review}
+          changes={changes}
+          form={form}
+          setForm={setForm}
+          sampleOnly={files.length > 0 && files.every((f) => f.sample)}
+          onBack={() => go("Loan")}
+        />
+      )}
     </div>
   );
 }

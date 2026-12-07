@@ -8,7 +8,8 @@ import { checkInputs, loanProblems, paymentsKept, type LoanForm } from "./loanFo
 import { coverageStatus, lenderQuestions, shortDollars } from "./questions";
 import { cashAvailable, money, ownerWages, valueOf, yearFigures, type Changes, type Review } from "./review";
 import { runCheck } from "../engine/check";
-import { BACK, CARD, Field, Problems } from "./ui";
+import { useState } from "preact/hooks";
+import { BACK, CARD, Field, Problems, SECONDARY } from "./ui";
 
 const x = (value: number | null) => (value === null ? "n/a" : `${value.toFixed(2)}x`);
 const minus = (amount: number) => (amount === 0 ? "0" : `(${money(amount)})`);
@@ -39,8 +40,29 @@ function Table(props: { title: string; years: number[]; rows: Array<{ label: str
   );
 }
 
-export function ResultsStep(props: { review: Review; changes: Changes; form: LoanForm; setForm: (form: LoanForm) => void; onBack: () => void }) {
+/** Hands a file made in this page to the browser to save. Nothing is sent anywhere. */
+function save(bytes: Uint8Array, name: string, type: string) {
+  const url = URL.createObjectURL(new Blob([bytes as BlobPart], { type }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+
+export function ResultsStep(props: {
+  review: Review;
+  changes: Changes;
+  form: LoanForm;
+  setForm: (form: LoanForm) => void;
+  /** True when every file is one of Lendro's made-up samples. Only then can the sample package be downloaded. */
+  sampleOnly: boolean;
+  onBack: () => void;
+}) {
   const { review, changes, form, setForm } = props;
+  const [making, setMaking] = useState(false);
   const years = yearFigures(review, changes);
   const inputs = years ? checkInputs(form, years) : null;
   const result: CheckResult | null = inputs ? runCheck(inputs) : null;
@@ -118,6 +140,24 @@ export function ResultsStep(props: { review: Review; changes: Changes; form: Loa
   household.push({ label: "Global coverage", cells: each((y) => x(byYear.get(y)!.globalCoverage)), total: true });
 
   const questions = lenderQuestions(review, changes, result);
+
+  const download = async (kind: "pdf" | "xlsx") => {
+    setMaking(true);
+    try {
+      // The package code is loaded only when it is asked for.
+      const { buildPackage } = await import("../package/model");
+      const model = buildPackage({ review, changes, form, inputs, result, today: new Date() });
+      if (kind === "pdf") {
+        const { packagePdf } = await import("../package/pdf");
+        save(await packagePdf(model), "Lendro sample package.pdf", "application/pdf");
+      } else {
+        const { packageXlsx } = await import("../package/xlsx");
+        save(packageXlsx(model), "Lendro sample package.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+      }
+    } finally {
+      setMaking(false);
+    }
+  };
   const tile = `${CARD}; flex: 1 1 240px; min-width: 0; padding: 20px 24px; display: flex; flex-direction: column; gap: 6px`;
 
   return (
@@ -165,11 +205,22 @@ export function ResultsStep(props: { review: Review; changes: Changes; form: Loa
         )}
       </div>
 
-      <div style={`${CARD}; padding: 24px; display: flex; flex-direction: column; gap: 8px`}>
+      <div style={`${CARD}; padding: 24px; display: flex; flex-direction: column; gap: 12px`}>
         <h2 style="margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em">Full package</h2>
         <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #46515F">
-          Your file, in the format lenders use: a PDF and an Excel file with a source line for every figure. It is being built and cannot be bought yet.
+          Your file, in the format lenders use: a PDF and an Excel file with a source line for every figure. It cannot be bought yet.
         </p>
+        {props.sampleOnly && (
+          <>
+            <div style="display: flex; flex-wrap: wrap; gap: 12px">
+              <button type="button" disabled={making} onClick={() => void download("pdf")} style={SECONDARY}>See the sample package, PDF</button>
+              <button type="button" disabled={making} onClick={() => void download("xlsx")} style={SECONDARY}>See the sample package, Excel</button>
+            </div>
+            <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6675">
+              Made on this computer from the made-up sample company's files.
+            </p>
+          </>
+        )}
       </div>
 
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6675">

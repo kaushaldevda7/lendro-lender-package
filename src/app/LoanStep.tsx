@@ -41,6 +41,7 @@ export function LoanStep(props: { form: LoanForm; setForm: (form: LoanForm) => v
       </div>
 
       <Section title="The loan you want">
+        <Field label="Business name" numeric={false} value={form.businessName} onInput={(v) => set({ businessName: v })} width="100%" />
         <div style="display: flex; flex-wrap: wrap; gap: 16px">
           <Field label="Amount" before="$" value={form.amount} onInput={(v) => set({ amount: v })} width="200px" />
           <Field label="Interest rate" after="%" value={form.rate} onInput={(v) => set({ rate: v })} width="120px" />

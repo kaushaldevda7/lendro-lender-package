@@ -2,6 +2,36 @@
 
 Newest entry first. One entry for every working session.
 
+## 7 December 2026, second live session: Form 1065 connected, the package files
+
+**Finished**
+
+- Form 1065 is connected to the check. The Upload step names it, Review and Results use it, and a plain note says that a partnership has more than one owner and the check counts one owner's household for now.
+- Phase 4 has started. The full package is built as data once (`src/package/model.ts`) and drawn twice from it: a three-page PDF (`src/package/pdf.ts`) and an Excel file with four sheets (`src/package/xlsx.ts`). Summary, three-year spread with a source for every line, loans after closing, points to raise, this year so far, figures the borrower changed, and the lending rules with their sources.
+- In the Excel file the calculated lines are real formulas. Opened and recalculated in LibreOffice, they give the same figures: 1.60x, 1.40x, debt to worth 0.95x, payment 12,939.76.
+- The package matches the approved design's two package pages for the sample company. Tests read the made PDF back and check its figures page by page.
+- On the preview, the Results step offers "See the sample package" as PDF and Excel, only when every file loaded is one of the made-up sample files. With a user's own files it says the package cannot be bought yet. Both downloads are made on the user's computer. Tested in a real browser: no request left the site.
+- A business name box was added to the Loan step, for the package.
+- 159 tests pass.
+
+**Not built yet**
+
+- Payment, receipts and the unlock after payment. They need KD: the payment account, its keys kept in the hosting account, and the yes to take money.
+- The package's Form 4562 note and the picture of source lines on Review.
+- "Save this check".
+
+**Next**
+
+1. Use the 1120-S K-1 and Schedule E page 2 in the household figures.
+2. "Save this check" as a small file on the user's computer.
+3. The payment step, once KD has set up the payment account.
+
+**Questions for KD**
+
+- Will KD add hello@lendro.ai to the lendro.ai mailbox before launch? Yes or no.
+- Keep $36,000 a year as the starting figure for household living costs? Yes or no.
+- May the sample package stay downloadable on the preview, for the made-up sample files only? Yes or no.
+
 ## 7 December 2026, scheduled weekday session: Form 1065 and its K-1
 
 **Finished**

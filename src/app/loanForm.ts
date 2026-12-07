@@ -17,6 +17,8 @@ export interface ExistingLoan {
 }
 
 export interface LoanForm {
+  /** The business's name, for the package. The check does not need it. */
+  businessName: string;
   amount: string;
   rate: string;
   term: string;
@@ -31,6 +33,7 @@ export interface LoanForm {
 }
 
 export const EMPTY_FORM: LoanForm = {
+  businessName: "",
   amount: "",
   rate: "",
   term: "",
@@ -44,6 +47,7 @@ export const EMPTY_FORM: LoanForm = {
 
 /** The sample company's answers, used with the sample files. Made up, as in the approved design. */
 export const SAMPLE_FORM: LoanForm = {
+  businessName: "Harbor Street Bakery LLC",
   amount: "1,000,000",
   rate: "9.5",
   term: "10",

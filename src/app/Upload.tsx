@@ -10,6 +10,8 @@ import { send } from "./signal";
 
 export interface LoadedFile {
   id: number;
+  /** True for one of Lendro's own made-up sample files. */
+  sample: boolean;
   row: FileRow;
   dropped: Dropped;
 }
@@ -36,14 +38,14 @@ function sampleName(path: string): string {
 
 let nextId = 1;
 
-async function load(name: string, blob: Blob): Promise<LoadedFile> {
+async function load(name: string, blob: Blob, sample: boolean): Promise<LoadedFile> {
   const pages = await pagesOfFile(blob);
   const dropped: Dropped = pages === null ? { kind: "unopenable" } : readFile(pages);
   const row = describeFile(name, pages?.length ?? 0, dropped);
   // The counter hears the form and the year. It never hears the file's name or anything inside the file.
   if (row.ok && row.signal.year !== null) send({ e: "file_read", form: row.signal.form, year: row.signal.year });
   else if (!row.ok) send({ e: "file_unreadable", form: row.signal.form, year: new Date().getFullYear() });
-  return { id: nextId++, row, dropped };
+  return { id: nextId++, sample, row, dropped };
 }
 
 const PRIMARY =
@@ -65,11 +67,11 @@ export function Upload(props: {
   const [over, setOver] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
 
-  async function add(list: Array<{ name: string; blob: Blob | Promise<Blob> }>) {
+  async function add(list: Array<{ name: string; blob: Blob | Promise<Blob> }>, sample = false) {
     if (list.length === 0) return;
     setBusy(true);
     for (const item of list) {
-      const loaded = await load(item.name, await item.blob);
+      const loaded = await load(item.name, await item.blob, sample);
       setFiles((current) => [...current, loaded]);
     }
     setBusy(false);
@@ -85,6 +87,7 @@ export function Upload(props: {
         .map(([path, url]) => ({ name: sampleName(path), url }))
         .sort((a, b) => b.name.localeCompare(a.name))
         .map((s) => ({ name: s.name, blob: s.url().then((address) => fetch(address)).then((response) => response.blob()) })),
+      true,
     );
   };
 

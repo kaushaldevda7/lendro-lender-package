@@ -25,7 +25,7 @@ Newest entry first. One entry for every working session.
 
 **Questions for KD**
 
-- Which payment company will Lendro use, and has KD opened the account? The plan's choice is recorded in the plan; the keys go in the hosting account, never in a session.
+- Has KD opened the Stripe account for Lendro, as the plan's checklist asks before Phase 4? Yes or no. The keys go in the hosting account, never in a session.
 
 ## 7 December 2026, second live session: Form 1065 connected, the package files
 

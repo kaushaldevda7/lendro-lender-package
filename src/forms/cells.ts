@@ -13,16 +13,21 @@ import type { FoundLine, FoundLines } from "./lines";
 export interface CellRule {
   /** The label printed beside the box. More than one when the IRS has renumbered the line between years. */
   labels: readonly string[];
-  /** Words of the line, printed left of the label, on its row or up to three rows above. */
+  /** Words of the line, printed left of the label, on its row or a few rows above. */
   words: RegExp;
 }
 
 function labelsFor(page: PageContent, rule: CellRule): PageText[] {
   return page.texts.filter((label) => {
     if (!rule.labels.includes(label.text.trim())) return false;
-    return page.texts.some(
-      (w) => rule.words.test(w.text) && w.x < label.x && w.y >= label.y - 3 && w.y <= label.y + 34,
+    // The words may be printed as several pieces, so each row left of the label is joined before it is tested.
+    const left = page.texts.filter(
+      (w) => w.text.trim() !== "" && w.x < label.x && w.y >= label.y - 3 && w.y <= label.y + 40,
     );
+    return left.some((anchor) => {
+      const row = left.filter((w) => Math.abs(w.y - anchor.y) <= 3.5).sort((a, b) => a.x - b.x);
+      return rule.words.test(row.map((w) => w.text.trim()).join(" "));
+    });
   });
 }
 
@@ -67,7 +72,7 @@ export function readCells<Name extends string, Form extends string>(
         unreadable = true;
         continue;
       }
-      const words = page.texts.find((w) => rule.words.test(w.text))?.text.trim() ?? "";
+      const words = page.texts.find((w) => rule.words.test(w.text))?.text.trim() ?? rule.words.source;
       found.push({
         amount: cell.amount,
         source: { form, pageNumber: page.pageNumber, printedLine: label.text.trim(), fieldName: cell.fieldName, rowText: words },

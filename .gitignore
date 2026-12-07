@@ -6,4 +6,3 @@ coverage/
 .env.*
 *.local
 .DS_Store
-worker/page.html

@@ -18,7 +18,7 @@ A user's tax returns and typed numbers never leave their computer. So all readin
 ## Tools
 
 - TypeScript, Vite and Vitest, pinned to exact versions in `package.json`.
-- Screens: Preact, added at the start of Phase 3. It is small and close to plain HTML, which suits the approved design.
+- Screens: `preact`, added on 7 December 2026 at the start of Phase 3. It is small and close to plain HTML, which suits the approved design. The check is one page, `check.html`, with its code in `src/app`.
 - PDF reading: `pdfjs-dist` (pdf.js), the one runtime dependency so far. It opens the user's PDF in their own browser. Only `src/readers/pdfjs.ts` touches it.
 - `@types/node` is for the tests only, which read sample files from disk.
 - PDF and Excel writing: chosen at the start of Phase 4.
@@ -27,7 +27,7 @@ Adding a dependency needs a line in this file saying why. The fewer, the better:
 
 ## Hosting and release
 
-- Cloudflare serves the built files. The small service is a Cloudflare Worker.
+- Cloudflare serves the built files through the small service, a Cloudflare Worker, so that every file is sent with the same security headers. The made-up sample files offered on the Upload step are served from the same address.
 - `dev` is the working branch. Cloudflare builds a preview of it for KD to look at.
 - `main` is the live branch. It changes only when KD merges a pull request from `dev`. KD locks it in GitHub so that nothing else can change it.
 - GitHub Actions runs `npm run check` on every push and pull request.
@@ -42,5 +42,5 @@ Adding a dependency needs a line in this file saying why. The fewer, the better:
 
 ## Open design points
 
-- **Preview hosting.** `wrangler.jsonc` describes the preview service. Cloudflare's build runs `npm ci && npm run build:worker`, then `npx wrangler deploy`, from the `dev` branch.
+- **Preview hosting.** `wrangler.jsonc` describes the preview service. Cloudflare's build runs `npm ci && npm run build:worker`, then `npx wrangler deploy`, on every push to the `dev` branch.
 - **Business debts and household debts.** Settled in design v3: each loan is marked business or household. Background: SBA counts every business debt in business coverage. The approved v2 design lists all of the owner's loans together and counts the ones that stay in place only in global coverage. The engine already takes the two kinds separately. The Loan step needs a "business or household" choice for each loan. This belongs with the fuller "this year so far" block in the plan's new decisions list.

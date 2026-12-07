@@ -1,16 +1,19 @@
 /**
- * Lendro's small service. It serves the built page and counts anonymous step signals.
+ * Lendro's small service. It serves the built pages and counts anonymous step signals.
  * It never receives a document or a number from one: see signal.js.
  *
- * Binding: COUNTS (D1 database). The built index.html is uploaded beside this file as the text module page.html.
+ * Bindings: COUNTS (D1 database) and ASSETS (the built files in dist).
  */
 
-import page from "./page.html";
 import { signalKey } from "./signal.js";
 
+/**
+ * The page may load scripts, styles, images and its background worker only from Lendro's own address, and may
+ * talk only to Lendro's own address. No outside script, font or tracker can run next to a tax return.
+ */
 const SECURITY_HEADERS = {
   "Content-Security-Policy":
-    "default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
+    "default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
   "Referrer-Policy": "no-referrer",
   "X-Content-Type-Options": "nosniff",
   "X-Robots-Tag": "noindex",
@@ -45,10 +48,14 @@ export default {
       return respond("", 204, {});
     }
 
-    if (url.pathname === "/" && request.method === "GET") {
-      return respond(page, 200, { "Content-Type": "text/html; charset=utf-8" });
+    if (request.method !== "GET" && request.method !== "HEAD") {
+      return respond("Not found", 404, { "Content-Type": "text/plain; charset=utf-8" });
     }
 
-    return respond("Not found", 404, { "Content-Type": "text/plain; charset=utf-8" });
+    // Everything else is a built file. It is sent with the same security headers.
+    const asset = await env.ASSETS.fetch(request);
+    const headers = new Headers(asset.headers);
+    for (const [name, value] of Object.entries(SECURITY_HEADERS)) headers.set(name, value);
+    return new Response(asset.body, { status: asset.status, statusText: asset.statusText, headers });
   },
 };

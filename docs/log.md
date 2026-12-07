@@ -18,7 +18,10 @@ Newest entry first. One entry for every working session.
 - Form 1040, Schedule C and Schedule E, with a made-up sole proprietor who rents out one property. These forms are read by the small label beside each box plus the line's words (`src/forms/cells.ts`). Tested on the 2025 and 2026 layouts: the 2026 forms renumber total tax to 24a and move a Schedule E total to page 2, and both are handled.
 - A front door for dropped files (`src/forms/readFile.ts`): it names the return, a scan, or an unsupported file. A partnership return is recognised and waits for its reader.
 - From a file to the check's answer (`src/forms/yearFigures.ts`), tested end to end: the sample 1120-S file gives the design's 1.60 and 1.40.
-- 93 tests pass.
+- Phase 3 has started. The Upload step works in the browser at `/check` on the preview: choose or drop PDFs, or try the made-up sample files. Each file is read on the user's computer and named back ("Form 1120-S, tax year 2025"). A scan, a file that is not a PDF and an unsupported form each get a plain message. Tested in a real browser on a desktop and a phone width: no request left the site except the anonymous counter.
+- The service now serves every built file itself, so the check page, its script and the PDF worker all carry the same security headers.
+- Design choice: the "A business I'm buying" button from the design is left out for now, because KD decided the first version is for owners.
+- 98 tests pass.
 
 **One slip, fixed**
 
@@ -33,7 +36,7 @@ Newest entry first. One entry for every working session.
 
 1. Form 1065 and its K-1 (the scheduled session's task).
 2. The 1120-S K-1 and Schedule E page 2 are not yet used in the household figures.
-3. Phase 3: the four steps in the browser, starting with Upload.
+3. Phase 3: the Review step, then Loan and Results.
 
 **Questions for KD**
 

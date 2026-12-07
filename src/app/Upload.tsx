@@ -1,0 +1,194 @@
+/**
+ * Step 1, Upload: the user adds PDFs, they are read in the browser, and each one is named back in plain words.
+ */
+
+import { useRef, useState } from "preact/hooks";
+import { readFile } from "../forms/readFile";
+import sampleK1 from "../../tests/fixtures/returns/harbor-street-bakery-1120s-k1-2025-form-fields.pdf?url";
+import sampleReturn from "../../tests/fixtures/returns/harbor-street-bakery-1120s-2025-form-fields.pdf?url";
+import { describeFile, summaryLine, type Dropped, type FileRow } from "./describe";
+import { pagesOfFile } from "./openPdf";
+import { send } from "./signal";
+
+export interface LoadedFile {
+  id: number;
+  row: FileRow;
+  dropped: Dropped;
+}
+
+/** The made-up sample company's files, served from Lendro's own address. */
+const SAMPLES = [
+  { name: "Harbor Street Bakery 2025 return (made-up sample).pdf", url: sampleReturn },
+  { name: "Harbor Street Bakery 2025 K-1 (made-up sample).pdf", url: sampleK1 },
+];
+
+let nextId = 1;
+
+async function load(name: string, blob: Blob): Promise<LoadedFile> {
+  const pages = await pagesOfFile(blob);
+  const dropped: Dropped = pages === null ? { kind: "unopenable" } : readFile(pages);
+  const row = describeFile(name, pages?.length ?? 0, dropped);
+  // The counter hears the form and the year. It never hears the file's name or anything inside the file.
+  if (row.ok && row.signal.year !== null) send({ e: "file_read", form: row.signal.form, year: row.signal.year });
+  else if (!row.ok) send({ e: "file_unreadable", form: row.signal.form, year: new Date().getFullYear() });
+  return { id: nextId++, row, dropped };
+}
+
+const PRIMARY =
+  "min-height: 48px; padding: 0 22px; background: #0B6B4F; color: #FFFFFF; border: 0; border-radius: 8px; font: 600 16px Inter, system-ui, sans-serif; cursor: pointer";
+const SECONDARY =
+  "min-height: 48px; padding: 0 22px; background: #FFFFFF; color: #0F1B2D; border: 1px solid #0F1B2D; border-radius: 8px; font: 600 16px Inter, system-ui, sans-serif; cursor: pointer";
+const LINK_BUTTON =
+  "min-height: 44px; padding: 0 8px; background: transparent; border: 0; color: #46515F; font: 500 14px Inter, system-ui, sans-serif; text-decoration: underline; cursor: pointer";
+
+export function Upload(props: {
+  files: LoadedFile[];
+  setFiles: (update: (files: LoadedFile[]) => LoadedFile[]) => void;
+  onContinue: () => void;
+}) {
+  const { files, setFiles, onContinue } = props;
+  const [busy, setBusy] = useState(false);
+  const [over, setOver] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
+
+  async function add(list: Array<{ name: string; blob: Blob | Promise<Blob> }>) {
+    if (list.length === 0) return;
+    setBusy(true);
+    for (const item of list) {
+      const loaded = await load(item.name, await item.blob);
+      setFiles((current) => [...current, loaded]);
+    }
+    setBusy(false);
+  }
+
+  const fromFiles = (chosen: FileList | null | undefined) =>
+    add(Array.from(chosen ?? []).map((f) => ({ name: f.name, blob: f })));
+
+  const fromSamples = () =>
+    add(SAMPLES.map((s) => ({ name: s.name, blob: fetch(s.url).then((response) => response.blob()) })));
+
+  const anyRead = files.some((f) => f.row.ok);
+
+  return (
+    <main style="max-width: 760px; margin: 0 auto; padding: 48px 32px; display: flex; flex-direction: column; gap: 24px">
+      <h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">Add your tax returns</h1>
+      <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #46515F">
+        Add your last three business returns and your last three personal returns. PDFs saved from tax software work
+        best.
+      </p>
+
+      <input
+        ref={picker}
+        type="file"
+        accept="application/pdf,.pdf"
+        multiple
+        hidden
+        onChange={(event) => {
+          const input = event.currentTarget;
+          void fromFiles(input.files).then(() => {
+            input.value = "";
+          });
+        }}
+      />
+
+      <div
+        onDragOver={(event) => {
+          event.preventDefault();
+          setOver(true);
+        }}
+        onDragLeave={() => setOver(false)}
+        onDrop={(event) => {
+          event.preventDefault();
+          setOver(false);
+          void fromFiles(event.dataTransfer?.files);
+        }}
+        style={`background: ${over ? "#EEF6F3" : "#FFFFFF"}; border: 2px dashed ${over ? "#0B6B4F" : "#B9C0C9"}; border-radius: 12px; padding: ${files.length > 0 ? "24px" : "56px 32px"}; display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center`}
+      >
+        {files.length === 0 && (
+          <svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#46515F" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 16V4"></path>
+            <path d="M7 9l5-5 5 5"></path>
+            <path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"></path>
+          </svg>
+        )}
+        <div style="font-size: 18px; font-weight: 600">{files.length === 0 ? "Drop PDFs here" : "Drop more PDFs here"}</div>
+        <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px">
+          <button type="button" disabled={busy} onClick={() => picker.current?.click()} style={PRIMARY}>
+            Choose files
+          </button>
+          {files.length === 0 && (
+            <button type="button" disabled={busy} onClick={() => void fromSamples()} style={SECONDARY}>
+              Try with sample files
+            </button>
+          )}
+        </div>
+        <div role="status" aria-live="polite" style="font-size: 14px; color: #46515F; min-height: 20px">
+          {busy ? "Reading on this computer…" : ""}
+        </div>
+      </div>
+
+      {files.length > 0 && (
+        <>
+          <div style="background: #FFFFFF; border: 1px solid #DDE1E6; border-radius: 12px; overflow: hidden">
+            {files.map((f) =>
+              f.row.ok ? (
+                <div key={f.id} style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 20px; border-bottom: 1px solid #EEF0F2">
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B6B4F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12l5 5 9-10"></path>
+                  </svg>
+                  <div style="flex: 1 1 220px; min-width: 0">
+                    <div style="font-size: 15px; font-weight: 600">{f.row.title}</div>
+                    <div style="font-size: 13px; color: #5B6675; overflow-wrap: anywhere">{f.row.detail}</div>
+                  </div>
+                  <button type="button" onClick={() => setFiles((current) => current.filter((x) => x.id !== f.id))} style={LINK_BUTTON}>
+                    Remove
+                  </button>
+                </div>
+              ) : (
+                <div key={f.id} style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 14px 20px; border-bottom: 1px solid #EEF0F2; background: #FFF8E1">
+                  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#5C4300" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <path d="M12 8v5"></path>
+                    <path d="M12 16.5v.5"></path>
+                  </svg>
+                  <div style="flex: 1 1 220px; min-width: 0">
+                    <div style="font-size: 15px; font-weight: 600; color: #5C4300">{f.row.title}</div>
+                    <div style="font-size: 13px; color: #5C4300; overflow-wrap: anywhere">{f.row.detail}</div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setFiles((current) => current.filter((x) => x.id !== f.id))}
+                    style="min-height: 44px; padding: 0 8px; background: transparent; border: 0; color: #5C4300; font: 500 14px Inter, system-ui, sans-serif; text-decoration: underline; cursor: pointer"
+                  >
+                    Remove
+                  </button>
+                </div>
+              ),
+            )}
+            <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 20px; background: #F6F7F8">
+              <span style="font-size: 14px; color: #46515F">{summaryLine(files.map((f) => f.row))}</span>
+              <button type="button" onClick={() => setFiles(() => [])} style={LINK_BUTTON}>
+                Remove all
+              </button>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: flex-end">
+            <button
+              type="button"
+              disabled={!anyRead || busy}
+              onClick={onContinue}
+              style={`min-height: 52px; padding: 0 28px; background: ${anyRead ? "#0B6B4F" : "#9AA3AE"}; color: #FFFFFF; border: 0; border-radius: 8px; font: 600 17px Inter, system-ui, sans-serif; cursor: ${anyRead ? "pointer" : "default"}`}
+            >
+              Check the numbers
+            </button>
+          </div>
+        </>
+      )}
+
+      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6675">
+        Reads Forms 1040, 1120-S and 1120 with their schedules and K-1s. Form 1065 is next. One business and one owner
+        for now.
+      </p>
+    </main>
+  );
+}

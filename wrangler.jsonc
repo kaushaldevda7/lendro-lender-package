@@ -8,6 +8,6 @@
   "d1_databases": [
     { "binding": "COUNTS", "database_name": "lendro-counts", "database_id": "150f662f-939c-415f-87d7-ab84f58453a4" }
   ],
-  // The built page is bundled into the service as text.
-  "rules": [{ "type": "Text", "globs": ["**/*.html"], "fallthrough": true }]
+  // The built pages in dist are served through the service, so every file gets the security headers.
+  "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": true }
 }

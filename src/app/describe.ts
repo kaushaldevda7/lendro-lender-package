@@ -1,0 +1,90 @@
+/**
+ * What the Upload step says about each file, in plain words. Pure, so it is tested without a browser.
+ */
+
+import type { ReadFile } from "../forms/readFile";
+
+export interface FileRow {
+  /** True when the file was read. False rows are shown as a warning with a way forward. */
+  ok: boolean;
+  title: string;
+  detail: string;
+  /** For the anonymous counter: the form and year, when known. Never the file's name or any number from it. */
+  signal: { form: "1040" | "1120" | "1120-S" | "1065" | "other"; year: number | null };
+}
+
+/** What the page hands over for one dropped file: either what was read, or that the file could not be opened. */
+export type Dropped = ReadFile | { kind: "unopenable" };
+
+function taxYearOf(read: ReadFile): number | null {
+  switch (read.kind) {
+    case "1120-S":
+      return read.result.page1?.taxYear ?? read.result.k1s[0]?.taxYear ?? null;
+    case "1120":
+      return read.result.page1?.taxYear ?? null;
+    case "1040":
+      return (
+        read.result.form1040?.taxYear ?? read.result.scheduleCs[0]?.taxYear ?? read.result.scheduleE?.taxYear ?? null
+      );
+    default:
+      return null;
+  }
+}
+
+/** Which part of a return the file holds, when it is not the whole thing. */
+function partOf(read: ReadFile): string {
+  if (read.kind === "1120-S" && !read.result.page1) return "Schedule K-1 (Form 1120-S)";
+  if (read.kind === "1040" && !read.result.form1040) {
+    if (read.result.scheduleCs.length > 0) return "Schedule C (Form 1040)";
+    return "Schedule E (Form 1040)";
+  }
+  return `Form ${read.kind}`;
+}
+
+export function describeFile(fileName: string, pageCount: number, dropped: Dropped): FileRow {
+  const pages = pageCount === 1 ? "1 page" : `${pageCount} pages`;
+  switch (dropped.kind) {
+    case "1120-S":
+    case "1120":
+    case "1040": {
+      const year = taxYearOf(dropped);
+      const title = year === null ? partOf(dropped) : `${partOf(dropped)}, tax year ${year}`;
+      return { ok: true, title, detail: `${fileName} · ${pages}`, signal: { form: dropped.kind, year } };
+    }
+    case "1065":
+      return {
+        ok: false,
+        title: "Form 1065 can't be read yet",
+        detail: `${fileName} is a partnership return. You can type its numbers in.`,
+        signal: { form: "1065", year: null },
+      };
+    case "scan":
+      return {
+        ok: false,
+        title: "This file can't be read",
+        detail: `${fileName} looks like a scan or a photo.`,
+        signal: { form: "other", year: null },
+      };
+    case "unopenable":
+      return {
+        ok: false,
+        title: "This file can't be opened",
+        detail: `${fileName} is not a PDF, or it has a password.`,
+        signal: { form: "other", year: null },
+      };
+    case "other":
+      return {
+        ok: false,
+        title: "This isn't a return Lendro reads",
+        detail: `${fileName} is not Form 1040, 1120-S, 1065 or 1120.`,
+        signal: { form: "other", year: null },
+      };
+  }
+}
+
+/** The line under the list, such as "3 files read on this computer. Nothing was uploaded." */
+export function summaryLine(rows: readonly FileRow[]): string {
+  const read = rows.filter((r) => r.ok).length;
+  const files = read === 1 ? "1 file" : `${read} files`;
+  return `${files} read on this computer. Nothing was uploaded.`;
+}

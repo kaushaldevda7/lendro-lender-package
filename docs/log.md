@@ -12,6 +12,32 @@ Newest entry first. One entry for every working session.
 **Finished so far**
 
 - "Who is behind Lendro?" reworded on KD's instruction: no "small company", no name.
+- One result for a whole 1120-S file (`readF1120SReturn`), and the cash-available rule in the engine (`src/engine/cashAvailable.ts`).
+- Returns printed as plain text, with no form fields, now read too (`src/readers/textRows.ts`). The rule that matters: a line number printed on an empty line is never read as an amount. `tools/flatten_samples.py` makes a printed-text copy of every sample.
+- Form 1120 (C corporation): page 1 and the balance sheet, with a made-up sample. Cash available takes off the corporation's own income tax: 184,200 + 41,500 + 22,800 - 38,682 = 209,818. The balance sheet reader is now shared (`src/forms/scheduleL.ts`).
+- Form 1040, Schedule C and Schedule E, with a made-up sole proprietor who rents out one property. These forms are read by the small label beside each box plus the line's words (`src/forms/cells.ts`). Tested on the 2025 and 2026 layouts: the 2026 forms renumber total tax to 24a and move a Schedule E total to page 2, and both are handled.
+- A front door for dropped files (`src/forms/readFile.ts`): it names the return, a scan, or an unsupported file. A partnership return is recognised and waits for its reader.
+- From a file to the check's answer (`src/forms/yearFigures.ts`), tested end to end: the sample 1120-S file gives the design's 1.60 and 1.40.
+- 93 tests pass.
+
+**One slip, fixed**
+
+- Commit `b12f4fe` was pushed with one failing test (the 2026 Schedule C). It was fixed in the next commit a minute later. Pushes are now chained so they cannot run after a failed check.
+
+**Build decisions made in this session**
+
+- Owners' wages: officer compensation for a corporation, as in the approved design. For a sole proprietor, the household's wages from Form 1040, because the profit is the owner's pay.
+- An interest or depreciation box left empty on Schedule C counts as none. On a corporation's return an empty line is asked for.
+
+**Next**
+
+1. Form 1065 and its K-1 (the scheduled session's task).
+2. The 1120-S K-1 and Schedule E page 2 are not yet used in the household figures.
+3. Phase 3: the four steps in the browser, starting with Upload.
+
+**Questions for KD**
+
+- Will KD add hello@lendro.ai to the lendro.ai mailbox before launch? Yes or no.
 
 ## 6 December 2026, ninth session: the K-1 reader, and blank forms sorted by year
 

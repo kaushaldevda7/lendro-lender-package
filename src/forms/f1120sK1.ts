@@ -7,6 +7,7 @@
  */
 
 import { readAmount, rowText, type PageContent, type PageField } from "../readers/page";
+import { isClearAmount, rowPieces } from "../readers/textRows";
 
 export interface F1120SK1 {
   taxYear: number | null;
@@ -39,7 +40,61 @@ function found(text: RegExp, page: PageContent) {
   return page.texts.find((t) => text.test(t.text));
 }
 
+/** The same items, for a K-1 with no form fields: the typed values are text printed on the page. */
+function readPrintedK1(page: PageContent): F1120SK1 {
+  const missing: F1120SK1["missing"] = [];
+  const all = page.texts.map((t) => t.text).join(" ");
+  const year = /For calendar year (20\d\d)/.exec(all);
+
+  // Box G: the number printed between the words and the % sign on the same row.
+  let allocationPercent: number | null = null;
+  const shareLabel = found(/Current year allocation percentage/i, page);
+  if (!shareLabel) missing.push("allocationPercent");
+  else {
+    const row = rowPieces(page, shareLabel.y, 4.5);
+    const percentSign = row.find((p) => p.text.trim() === "%");
+    const typed = row.filter((p) => p.x > shareLabel.x && p !== percentSign && (!percentSign || p.x < percentSign.x));
+    const share = typed.length === 1 ? readAmount(typed[0]!.text.replace(/%/g, "")) : typed.length === 0 ? null : undefined;
+    if (share === undefined || (share !== null && (share < 0 || share > 100))) missing.push("allocationPercent");
+    else allocationPercent = share;
+  }
+
+  // Box 1: a clear amount printed just under the words, inside the box.
+  let ordinaryBusinessIncome: number | null = null;
+  const incomeLabel = found(/Ordinary business income \(loss\)/i, page);
+  if (!incomeLabel) missing.push("ordinaryBusinessIncome");
+  else {
+    const under = page.texts.filter(
+      (t) =>
+        incomeLabel.y - t.y > 6 && incomeLabel.y - t.y < 18 && t.x >= incomeLabel.x - 10 && t.x <= incomeLabel.x + 115,
+    );
+    const typed = under.filter((t) => t.text.trim() !== "");
+    if (typed.length === 0) ordinaryBusinessIncome = null;
+    else if (typed.length === 1 && isClearAmount(typed[0]!.text)) ordinaryBusinessIncome = readAmount(typed[0]!.text) ?? null;
+    else missing.push("ordinaryBusinessIncome");
+  }
+
+  // Box 16: a "D" between the two headings, with a clear amount on the same row.
+  let distributions: number | null = null;
+  const box16 = found(/Items affecting shareholder basis/i, page);
+  const box17 = found(/^Other information/i, page);
+  if (!box16 || !box17) missing.push("distributions");
+  else {
+    const inBox = page.texts.filter((t) => t.x >= box16.x - 30 && t.y < box16.y - 4 && t.y > box17.y + 4 && t.text.trim() !== "");
+    const codes = inBox.filter((t) => t.text.trim().toUpperCase() === "D");
+    if (codes.length > 1) missing.push("distributions");
+    else if (codes.length === 1) {
+      const amounts = inBox.filter((t) => t !== codes[0] && Math.abs(t.y - codes[0]!.y) < 3 && t.x > codes[0]!.x);
+      if (amounts.length === 1 && isClearAmount(amounts[0]!.text)) distributions = readAmount(amounts[0]!.text) ?? null;
+      else missing.push("distributions");
+    }
+  }
+
+  return { taxYear: year ? Number(year[1]) : null, allocationPercent, ordinaryBusinessIncome, distributions, missing };
+}
+
 export function readF1120SK1(page: PageContent): F1120SK1 {
+  if (page.fields.length === 0) return readPrintedK1(page);
   const missing: F1120SK1["missing"] = [];
   const all = page.texts.map((t) => t.text).join(" ");
   const year = /For calendar year (20\d\d)/.exec(all);

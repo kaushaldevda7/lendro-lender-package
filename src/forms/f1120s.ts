@@ -6,6 +6,7 @@
  */
 
 import { readAmount, rowText, type PageContent, type PageField } from "../readers/page";
+import { amountAfterWords, amountAtEndOfRow, findRow } from "../readers/textRows";
 
 export type F1120SLine =
   | "grossReceipts"
@@ -35,6 +36,7 @@ export interface FoundLine {
   /** The amount. Null when the field is empty. */
   amount: number | null;
   /** Where it came from, for the Review step. */
+  /** fieldName is empty when the value was read from text printed on the page. */
   source: { form: "1120-S"; pageNumber: number; printedLine: string; fieldName: string; rowText: string };
 }
 
@@ -57,7 +59,28 @@ function taxYear(page: PageContent): number | null {
   return match ? Number(match[1]) : null;
 }
 
+/** The same lines, for a page with no form fields: the typed values are text printed on the page. */
+function readPrintedPage1(page: PageContent): F1120SPage1 {
+  const lines: Partial<Record<F1120SLine, FoundLine>> = {};
+  const missing: F1120SLine[] = [];
+  for (const name of Object.keys(RULES) as F1120SLine[]) {
+    const rule = RULES[name];
+    const row = findRow(page, rule.rowHas);
+    const amount = row ? (rule.pick === "leftmost" ? amountAfterWords(row) : amountAtEndOfRow(row)) : undefined;
+    if (!row || amount === undefined) {
+      missing.push(name);
+      continue;
+    }
+    lines[name] = {
+      amount,
+      source: { form: "1120-S", pageNumber: page.pageNumber, printedLine: rule.printedLine, fieldName: "", rowText: row.text },
+    };
+  }
+  return { taxYear: taxYear(page), lines, missing };
+}
+
 export function readF1120SPage1(page: PageContent): F1120SPage1 {
+  if (page.fields.length === 0) return readPrintedPage1(page);
   const rows = page.fields.map((field) => ({ field, text: rowText(page, field) }));
   const lines: Partial<Record<F1120SLine, FoundLine>> = {};
   const missing: F1120SLine[] = [];

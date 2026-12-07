@@ -55,15 +55,21 @@ export interface GlobalCoverageInputs extends BusinessCoverageInputs {
   livingCosts: number;
   /** Yearly payments on household debts, such as a mortgage or car loan. */
   householdDebtAnnualPayments: number;
+  /** Cash another business of the owners has for debt payments in a year. Default 0. Can be negative. */
+  otherBusinessCashAvailable?: number;
+  /** Yearly debt payments of that other business. Default 0. */
+  otherBusinessDebtAnnualPayments?: number;
 }
 
-/** Cash available with the owners' household included. */
+/** Cash available with the owners' household, and any other business they own, included. */
 export function globalCashAvailable(inputs: GlobalCoverageInputs): number {
   requireFinite("cashAvailable", inputs.cashAvailable);
   requireNotNegative("ownerWages", inputs.ownerWages);
   requireNotNegative("personalIncomeTax", inputs.personalIncomeTax);
   requireNotNegative("livingCosts", inputs.livingCosts);
-  return inputs.cashAvailable + inputs.ownerWages - inputs.personalIncomeTax - inputs.livingCosts;
+  const otherBusiness = inputs.otherBusinessCashAvailable ?? 0;
+  requireFinite("otherBusinessCashAvailable", otherBusiness);
+  return inputs.cashAvailable + inputs.ownerWages - inputs.personalIncomeTax - inputs.livingCosts + otherBusiness;
 }
 
 /**
@@ -72,7 +78,9 @@ export function globalCashAvailable(inputs: GlobalCoverageInputs): number {
  */
 export function globalCoverage(inputs: GlobalCoverageInputs): number | null {
   requireNotNegative("householdDebtAnnualPayments", inputs.householdDebtAnnualPayments);
-  const payments = businessDebtPayments(inputs) + inputs.householdDebtAnnualPayments;
+  const otherBusinessDebt = inputs.otherBusinessDebtAnnualPayments ?? 0;
+  requireNotNegative("otherBusinessDebtAnnualPayments", otherBusinessDebt);
+  const payments = businessDebtPayments(inputs) + inputs.householdDebtAnnualPayments + otherBusinessDebt;
   if (payments === 0) return null;
   return globalCashAvailable(inputs) / payments;
 }

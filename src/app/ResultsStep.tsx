@@ -1,0 +1,184 @@
+/**
+ * Step 4, Results: the coverage figures for the loan, the working behind them, and what a lender is likely to ask.
+ * The loan can be changed here and everything updates.
+ */
+
+import type { CheckResult } from "../engine/check";
+import { checkInputs, loanProblems, paymentsKept, type LoanForm } from "./loanForm";
+import { coverageStatus, lenderQuestions, shortDollars } from "./questions";
+import { cashAvailable, money, ownerWages, valueOf, yearFigures, type Changes, type Review } from "./review";
+import { runCheck } from "../engine/check";
+import { BACK, CARD, Field, Problems } from "./ui";
+
+const x = (value: number | null) => (value === null ? "n/a" : `${value.toFixed(2)}x`);
+const minus = (amount: number) => (amount === 0 ? "0" : `(${money(amount)})`);
+const TONE = { good: "#0B6B4F", warn: "#5C4300", bad: "#8A1C1C", none: "#46515F" } as const;
+
+function Table(props: { title: string; years: number[]; rows: Array<{ label: string; cells: string[]; total?: boolean }> }) {
+  return (
+    <div style={`${CARD}; overflow: hidden`}>
+      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 20px; border-bottom: 1px solid #E3E6EA; background: #F6F7F8; font-size: 13px; font-weight: 700">
+        <span style="flex: 1 1 200px">{props.title}</span>
+        <span style="display: flex; gap: 4px; margin-left: auto">
+          {props.years.map((year) => (
+            <span key={year} class="num cell" style="flex: 0 0 88px; text-align: right; color: #46515F">{year}</span>
+          ))}
+        </span>
+      </div>
+      {props.rows.map((row) => (
+        <div key={row.label} style={`display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 10px 20px; border-bottom: 1px solid #EEF0F2; font-size: 15px; font-weight: ${row.total ? 700 : 400}; background: ${row.total ? "#F6F7F8" : "#FFFFFF"}`}>
+          <span style="flex: 1 1 200px; min-width: 0">{row.label}</span>
+          <span style="display: flex; gap: 4px; margin-left: auto">
+            {row.cells.map((cell, i) => (
+              <span key={i} class="num cell" style="flex: 0 0 88px; text-align: right">{cell}</span>
+            ))}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export function ResultsStep(props: { review: Review; changes: Changes; form: LoanForm; setForm: (form: LoanForm) => void; onBack: () => void }) {
+  const { review, changes, form, setForm } = props;
+  const years = yearFigures(review, changes);
+  const inputs = years ? checkInputs(form, years) : null;
+  const result: CheckResult | null = inputs ? runCheck(inputs) : null;
+  const shown = [...review.years];
+  const newest = shown[shown.length - 1];
+
+  const loanBox = (
+    <div style={`${CARD}; padding: 20px 24px; display: flex; flex-direction: column; gap: 12px`}>
+      <div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px">
+        <span style="font-size: 16px; font-weight: 700">Your loan</span>
+        <span style="font-size: 14px; color: #46515F">Change it and the results update.</span>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px">
+        <Field label="Amount" before="$" value={form.amount} onInput={(v) => setForm({ ...form, amount: v })} width="200px" />
+        <Field label="Rate" after="%" value={form.rate} onInput={(v) => setForm({ ...form, rate: v })} width="110px" />
+        <Field label="Term" after="years" value={form.term} onInput={(v) => setForm({ ...form, term: v })} width="110px" />
+        {result && (
+          <div class="num" style="flex: 1 1 160px; padding-bottom: 12px; font-size: 15px; color: #46515F">
+            Payment: <strong style="color: #0F1B2D">${money(result.newLoanMonthlyPayment)} a month</strong>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+
+  if (!result || !inputs || newest === undefined) {
+    return (
+      <main style="max-width: 1120px; margin: 0 auto; padding: 48px 32px; display: flex; flex-direction: column; gap: 24px">
+        <h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">Your results</h1>
+        {loanBox}
+        <Problems list={years ? loanProblems(form) : ["Some numbers are still missing on the Review step."]} />
+        <div>
+          <button type="button" onClick={props.onBack} style={BACK}>Back to the loan</button>
+        </div>
+      </main>
+    );
+  }
+
+  const byYear = new Map(result.years.map((y) => [y.year, y]));
+  const status = coverageStatus(result);
+  const latest = result.years[0]!;
+  const payments = result.newLoanAnnualPayments + inputs.continuingBusinessDebtAnnualPayments;
+  const allPayments = payments + inputs.householdDebtAnnualPayments + (inputs.otherBusiness?.debtAnnualPayments ?? 0);
+  const cash = (year: number) => cashAvailable(review, changes, year)!;
+  const v = (id: Parameters<typeof valueOf>[2], year: number) => valueOf(review, changes, id, year) ?? 0;
+  const each = (cell: (year: number) => string) => shown.map(cell);
+  const kind = review.businessKind;
+
+  const business: Array<{ label: string; cells: string[]; total?: boolean }> = [
+    { label: kind === "S corporation" ? "Ordinary business income" : kind === "C corporation" ? "Taxable income before loss deduction" : "Net profit", cells: each((y) => money(v("businessIncome", y))) },
+    { label: "Depreciation added back", cells: each((y) => money(v("depreciation", y))) },
+    { label: "Interest added back", cells: each((y) => money(kind === "sole proprietor" ? v("mortgageInterest", y) + v("otherInterest", y) : v("interest", y))) },
+  ];
+  if (kind === "C corporation") business.push({ label: "The corporation's income tax", cells: each((y) => minus(v("corporateTax", y))) });
+  business.push({ label: "Cash available for debt payments", cells: each((y) => money(cash(y))), total: true });
+  business.push({ label: "New loan payments", cells: each(() => money(result.newLoanAnnualPayments)) });
+  if (inputs.continuingBusinessDebtAnnualPayments > 0) {
+    business.push({ label: "Business loans that stay in place", cells: each(() => money(inputs.continuingBusinessDebtAnnualPayments)) });
+  }
+  business.push({ label: "Debt service coverage", cells: each((y) => x(byYear.get(y)!.businessCoverage)), total: true });
+
+  const household: Array<{ label: string; cells: string[]; total?: boolean }> = [
+    { label: "Cash available from the business", cells: each((y) => money(cash(y))) },
+    { label: kind === "sole proprietor" ? "Household wages" : "Owner wages", cells: each((y) => money(ownerWages(review, changes, y) ?? 0)) },
+    { label: "Personal income tax", cells: each((y) => minus(v("personalTax", y))) },
+    { label: "Living costs, your estimate", cells: each(() => minus(inputs.livingCosts)) },
+  ];
+  if (inputs.otherBusiness) household.push({ label: "Cash from your other business", cells: each(() => money(inputs.otherBusiness!.cashAvailable)) });
+  household.push({
+    label: "Global cash available",
+    cells: each((y) => money(cash(y) + Math.max(0, ownerWages(review, changes, y) ?? 0) - Math.max(0, v("personalTax", y)) - inputs.livingCosts + (inputs.otherBusiness?.cashAvailable ?? 0))),
+    total: true,
+  });
+  household.push({ label: "All yearly debt payments", cells: each(() => money(allPayments)) });
+  household.push({ label: "Global coverage", cells: each((y) => x(byYear.get(y)!.globalCoverage)), total: true });
+
+  const questions = lenderQuestions(review, changes, result);
+  const tile = `${CARD}; flex: 1 1 240px; min-width: 0; padding: 20px 24px; display: flex; flex-direction: column; gap: 6px`;
+
+  return (
+    <main style="max-width: 1120px; margin: 0 auto; padding: 48px 32px; display: flex; flex-direction: column; gap: 24px">
+      <div style="display: flex; flex-direction: column; gap: 8px">
+        <h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">Your results</h1>
+        <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #46515F">From the {shown.join(", ").replace(/, (\d+)$/, shown.length > 1 ? " and $1" : ", $1")} {shown.length === 1 ? "return" : "returns"}.</p>
+      </div>
+
+      {loanBox}
+
+      <div style="display: flex; flex-wrap: wrap; gap: 16px">
+        <div style={tile}>
+          <div style="font-size: 14px; font-weight: 600; color: #46515F">Debt service coverage, {latest.year}</div>
+          <div class="num" style="font-size: 44px; font-weight: 700; letter-spacing: -0.02em">{x(latest.businessCoverage)}</div>
+          <div style={`font-size: 14px; line-height: 1.4; font-weight: 600; color: ${TONE[status.tone]}`}>{status.text}</div>
+        </div>
+        <div style={tile}>
+          <div style="font-size: 14px; font-weight: 600; color: #46515F">Global coverage, {latest.year}</div>
+          <div class="num" style="font-size: 44px; font-weight: 700; letter-spacing: -0.02em">{x(latest.globalCoverage)}</div>
+          <div style="font-size: 14px; line-height: 1.4; color: #46515F">
+            Business and owner together.{latest.globalMeetsSbaMinimum === null ? "" : latest.globalMeetsSbaMinimum ? " Above the SBA minimum of 1.00x." : " Below the SBA minimum of 1.00x."}
+          </div>
+        </div>
+        <div style={tile}>
+          <div style="font-size: 14px; font-weight: 600; color: #46515F">Largest loan at {x(result.bankTarget)}</div>
+          <div class="num" style="font-size: 44px; font-weight: 700; letter-spacing: -0.02em">{shortDollars(result.largestLoan.atBankTarget)}</div>
+          <div class="num" style="font-size: 14px; line-height: 1.4; color: #46515F">At the SBA minimum: {shortDollars(result.largestLoan.atSbaMinimum)}</div>
+        </div>
+      </div>
+
+      <Table title="Business cash flow" years={shown} rows={business} />
+      <Table title="Business and owner together" years={shown} rows={household} />
+
+      <div style={`${CARD}; padding: 24px; display: flex; flex-direction: column; gap: 12px`}>
+        <h2 style="margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em">What a lender is likely to ask</h2>
+        {questions.length === 0 ? (
+          <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #46515F">Nothing in these numbers stands out.</p>
+        ) : (
+          <ul style="margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 15px; line-height: 1.5">
+            {questions.map((q) => (
+              <li key={q}>{q}</li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      <div style={`${CARD}; padding: 24px; display: flex; flex-direction: column; gap: 8px`}>
+        <h2 style="margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em">Full package</h2>
+        <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #46515F">
+          Your file, in the format lenders use: a PDF and an Excel file with a source line for every figure. It is being built and cannot be bought yet.
+        </p>
+      </div>
+
+      <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6675">
+        Lendro prepares documents. It does not predict approval or give lending or financial advice. Household debt payments counted: ${money(paymentsKept(form, false) * 12)} a year.
+      </p>
+
+      <div>
+        <button type="button" onClick={props.onBack} style={BACK}>Back to the loan</button>
+      </div>
+    </main>
+  );
+}

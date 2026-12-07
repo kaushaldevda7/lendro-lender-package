@@ -33,6 +33,14 @@ describe("the free check", () => {
     expect(result.lenderWillAskForProjections).toBe(false);
   });
 
+  it("counts another business the owners hold: its cash is added and its debt payments too", () => {
+    // 2025: (248,500 + 96,000 - 36,500 - 36,000 + 40,000) / (155,277 + 38,400 + 25,000) = 312,000 / 218,677 = 1.43.
+    const result = runCheck({ ...base, otherBusiness: { cashAvailable: 40_000, debtAnnualPayments: 25_000 } });
+    expect(shown(result.years[0]!.globalCoverage)).toBe(1.43);
+    // Business coverage is about this business only, so it does not move.
+    expect(shown(result.years[0]!.businessCoverage)).toBe(1.6);
+  });
+
   it("says a loan meets SBA's minimum when it is between 1.15 and 1.25", () => {
     // $1,300,000: payments of 201,860 a year. 248,500 / 201,860 = 1.23.
     const result = runCheck({ ...base, loan: { ...bakery.loan, amount: 1_300_000 } });

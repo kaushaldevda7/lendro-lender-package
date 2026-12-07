@@ -1,30 +1,41 @@
 /**
  * The check: four steps on one page. Everything the user adds is kept in this page's memory only.
+ * Closing or reloading the page clears it.
  */
 
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useMemo, useState } from "preact/hooks";
 import type { ReadFile } from "../forms/readFile";
+import { EMPTY_FORM, SAMPLE_FORM, type LoanForm } from "./loanForm";
+import { LoanStep } from "./LoanStep";
+import { ResultsStep } from "./ResultsStep";
+import { buildReview, type Changes } from "./review";
+import { ReviewStep } from "./ReviewStep";
 import { send } from "./signal";
 import { Upload, type LoadedFile } from "./Upload";
 
 const STEPS = ["Upload", "Review", "Loan", "Results"] as const;
 type Step = (typeof STEPS)[number];
+const SIGNAL = { Upload: "upload", Review: "review", Loan: "loan", Results: "results" } as const;
 
-function Header({ step }: { step: Step }) {
+function Header({ step, reached, go }: { step: Step; reached: number; go: (step: Step) => void }) {
   return (
     <header style="background: #FFFFFF; border-bottom: 1px solid #E3E6EA">
       <div style="max-width: 1120px; margin: 0 auto; padding: 16px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px">
         <a href="/" style="font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #0F1B2D; text-decoration: none">
           Lendro
         </a>
-        <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px">
+        <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; font-size: 14px">
           {STEPS.map((name, i) => (
-            <li
-              key={name}
-              aria-current={name === step ? "step" : undefined}
-              style={name === step ? "font-weight: 700; color: #0B6B4F" : "color: #5B6675"}
-            >
-              {i + 1} {name}
+            <li key={name} aria-current={name === step ? "step" : undefined}>
+              {name === step ? (
+                <span style="font-weight: 700; color: #0B6B4F">{i + 1} {name}</span>
+              ) : i <= reached ? (
+                <button type="button" onClick={() => go(name)} style="min-height: 44px; padding: 0; border: 0; background: transparent; color: #46515F; font: 500 14px Inter, system-ui, sans-serif; cursor: pointer">
+                  {i + 1} {name}
+                </button>
+              ) : (
+                <span style="color: #5B6675">{i + 1} {name}</span>
+              )}
             </li>
           ))}
         </ol>
@@ -42,44 +53,48 @@ function Header({ step }: { step: Step }) {
 
 export function App() {
   const [step, setStep] = useState<Step>("Upload");
+  const [reached, setReached] = useState(0);
   const [files, setFiles] = useState<LoadedFile[]>([]);
+  const [changes, setChanges] = useState<Changes>({});
+  const [form, setForm] = useState<LoanForm>(EMPTY_FORM);
 
   useEffect(() => send({ e: "upload" }), []);
 
-  const read: ReadFile[] = files.flatMap((f) => (f.dropped.kind === "unopenable" ? [] : [f.dropped]));
+  const read = useMemo<ReadFile[]>(() => files.flatMap((f) => (f.dropped.kind === "unopenable" ? [] : [f.dropped])), [files]);
+  const review = useMemo(() => buildReview(read), [read]);
+
+  const go = (next: Step) => {
+    const index = STEPS.indexOf(next);
+    if (index > reached) {
+      setReached(index);
+      send({ e: SIGNAL[next] });
+    }
+    setStep(next);
+    window.scrollTo(0, 0);
+  };
 
   return (
     <div style="min-height: 100vh; background: #F6F7F8">
       <div style="background: #0F1B2D; color: #FFFFFF; font-size: 14px; line-height: 1.5; text-align: center; padding: 10px 16px">
-        Preview. Only the first step works so far.
+        Preview. The free check works. The full package cannot be bought yet.
       </div>
-      <Header step={step} />
-      {step === "Upload" ? (
+      <Header step={step} reached={reached} go={go} />
+      {step === "Upload" && (
         <Upload
           files={files}
-          setFiles={setFiles}
-          onContinue={() => {
-            send({ e: "review" });
-            setStep("Review");
+          setFiles={(update) => {
+            setFiles(update);
+            // Typed corrections belong to the files they were made on.
+            setChanges({});
+            setReached(0);
           }}
+          onSamples={() => setForm(SAMPLE_FORM)}
+          onContinue={() => go("Review")}
         />
-      ) : (
-        <main style="max-width: 760px; margin: 0 auto; padding: 48px 32px; display: flex; flex-direction: column; gap: 24px">
-          <h1 style="margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -0.02em">Check the numbers</h1>
-          <p style="margin: 0; font-size: 16px; line-height: 1.5; color: #46515F">
-            This step is being built. {read.length === 1 ? "1 return was" : `${read.length} returns were`} read.
-          </p>
-          <div>
-            <button
-              type="button"
-              onClick={() => setStep("Upload")}
-              style="min-height: 48px; padding: 0 22px; background: #FFFFFF; color: #0F1B2D; border: 1px solid #0F1B2D; border-radius: 8px; font: 600 16px Inter, system-ui, sans-serif; cursor: pointer"
-            >
-              Back to your files
-            </button>
-          </div>
-        </main>
       )}
+      {step === "Review" && <ReviewStep review={review} changes={changes} setChanges={setChanges} onBack={() => go("Upload")} onNext={() => go("Loan")} />}
+      {step === "Loan" && <LoanStep form={form} setForm={setForm} onBack={() => go("Review")} onNext={() => go("Results")} />}
+      {step === "Results" && <ResultsStep review={review} changes={changes} form={form} setForm={setForm} onBack={() => go("Loan")} />}
     </div>
   );
 }

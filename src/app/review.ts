@@ -1,0 +1,319 @@
+/**
+ * The Review step's table, as plain data: one row for each number the check uses, one column for each tax year,
+ * and for every cell the amount that was read and where it came from. Pure, so it is tested without a browser.
+ *
+ * The user's own changes are kept apart from what was read, so the package can say which numbers they changed.
+ */
+
+import { cashAvailableFromCCorporationReturn, cashAvailableFromReturn } from "../engine/cashAvailable";
+import type { YearFigures } from "../engine/check";
+import type { FoundLine } from "../forms/lines";
+import type { ReadFile } from "../forms/readFile";
+import type { BusinessKind } from "../forms/yearFigures";
+
+export type RowId =
+  | "grossReceipts"
+  | "officerCompensation"
+  | "interest"
+  | "mortgageInterest"
+  | "otherInterest"
+  | "depreciation"
+  | "businessIncome"
+  | "corporateTax"
+  | "totalAssets"
+  | "totalLiabilities"
+  | "wages"
+  | "personalTax";
+
+export type Group = "Business income" | "Balance sheet" | "Owner";
+
+export interface Cell {
+  /** What was read. Null when nothing was read for this year. */
+  amount: number | null;
+  /** Where it was read from, in plain words. Empty when nothing was read. */
+  where: string;
+}
+
+export interface Row {
+  id: RowId;
+  group: Group;
+  label: string;
+  /** The form the row comes from, shown under the label. */
+  from: string;
+  /** True when the check cannot run without this number. */
+  required: boolean;
+  /** True when an empty box on the return means "none", so it counts as zero. */
+  emptyMeansNone: boolean;
+  cells: Record<number, Cell>;
+}
+
+export interface Review {
+  businessKind: BusinessKind | null;
+  /** Oldest first, at most three. */
+  years: number[];
+  rows: Row[];
+  /** Things the user should know, in plain words. */
+  notes: string[];
+}
+
+/** The user's typed changes: "rowId:year" -> amount. */
+export type Changes = Readonly<Record<string, number>>;
+
+const where = (line: FoundLine | undefined, year: number): string =>
+  line && line.amount !== null
+    ? `Form ${line.source.form} (${year}), page ${line.source.pageNumber}, line ${line.source.printedLine}`
+    : "";
+
+interface RowSpec {
+  id: RowId;
+  group: Group;
+  label: string;
+  from: string;
+  required: boolean;
+  emptyMeansNone?: boolean;
+}
+
+const SPECS: Record<BusinessKind, RowSpec[]> = {
+  "S corporation": [
+    { id: "grossReceipts", group: "Business income", label: "Gross receipts", from: "Form 1120-S", required: false },
+    { id: "officerCompensation", group: "Business income", label: "Officer compensation", from: "Form 1120-S", required: true },
+    { id: "interest", group: "Business income", label: "Interest expense", from: "Form 1120-S", required: true },
+    { id: "depreciation", group: "Business income", label: "Depreciation", from: "Form 1120-S", required: true },
+    { id: "businessIncome", group: "Business income", label: "Ordinary business income", from: "Form 1120-S", required: true },
+    { id: "totalAssets", group: "Balance sheet", label: "Total assets", from: "Schedule L", required: false },
+    { id: "totalLiabilities", group: "Balance sheet", label: "Total liabilities", from: "Schedule L, liability lines added up", required: false },
+    { id: "wages", group: "Owner", label: "Wages", from: "Form 1040", required: false },
+    { id: "personalTax", group: "Owner", label: "Personal income tax", from: "Form 1040", required: true },
+  ],
+  "C corporation": [
+    { id: "grossReceipts", group: "Business income", label: "Gross receipts", from: "Form 1120", required: false },
+    { id: "officerCompensation", group: "Business income", label: "Officer compensation", from: "Form 1120", required: true },
+    { id: "interest", group: "Business income", label: "Interest expense", from: "Form 1120", required: true },
+    { id: "depreciation", group: "Business income", label: "Depreciation", from: "Form 1120", required: true },
+    { id: "businessIncome", group: "Business income", label: "Taxable income before loss deduction", from: "Form 1120", required: true },
+    { id: "corporateTax", group: "Business income", label: "The corporation's income tax", from: "Form 1120", required: true },
+    { id: "totalAssets", group: "Balance sheet", label: "Total assets", from: "Schedule L", required: false },
+    { id: "totalLiabilities", group: "Balance sheet", label: "Total liabilities", from: "Schedule L, liability lines added up", required: false },
+    { id: "wages", group: "Owner", label: "Wages", from: "Form 1040", required: false },
+    { id: "personalTax", group: "Owner", label: "Personal income tax", from: "Form 1040", required: true },
+  ],
+  "sole proprietor": [
+    { id: "grossReceipts", group: "Business income", label: "Gross receipts", from: "Schedule C", required: false },
+    { id: "mortgageInterest", group: "Business income", label: "Mortgage interest", from: "Schedule C", required: false, emptyMeansNone: true },
+    { id: "otherInterest", group: "Business income", label: "Other interest", from: "Schedule C", required: false, emptyMeansNone: true },
+    { id: "depreciation", group: "Business income", label: "Depreciation", from: "Schedule C", required: false, emptyMeansNone: true },
+    { id: "businessIncome", group: "Business income", label: "Net profit", from: "Schedule C", required: true },
+    { id: "wages", group: "Owner", label: "Household wages", from: "Form 1040", required: true },
+    { id: "personalTax", group: "Owner", label: "Personal income tax", from: "Form 1040", required: true },
+  ],
+};
+
+type Found = Partial<Record<RowId, Cell>>;
+
+function put(found: Found, id: RowId, line: FoundLine | undefined, year: number): void {
+  if (line && line.amount !== null) found[id] = { amount: line.amount, where: where(line, year) };
+}
+
+export function buildReview(files: readonly ReadFile[]): Review {
+  const notes: string[] = [];
+  const kinds = new Set<BusinessKind>();
+  for (const f of files) {
+    if (f.kind === "1120-S" && f.result.page1) kinds.add("S corporation");
+    if (f.kind === "1120" && f.result.page1) kinds.add("C corporation");
+    if (f.kind === "1040" && f.result.scheduleCs.length > 0) kinds.add("sole proprietor");
+  }
+  const order: BusinessKind[] = ["S corporation", "C corporation", "sole proprietor"];
+  const businessKind = order.find((k) => kinds.has(k)) ?? null;
+  if (kinds.size > 1) notes.push(`More than one kind of business return was added. The check uses the ${businessKind}.`);
+  if (!businessKind) {
+    return { businessKind: null, years: [], rows: [], notes: ["No business return was read yet. Add Form 1120-S, Form 1120 or Schedule C."] };
+  }
+
+  const byYear = new Map<number, Found>();
+  const at = (year: number): Found => {
+    if (!byYear.has(year)) byYear.set(year, {});
+    return byYear.get(year)!;
+  };
+  const businessYears = new Set<number>();
+  let unknownYear = false;
+
+  for (const f of files) {
+    if (f.kind === "1120-S" && businessKind === "S corporation" && f.result.page1) {
+      const year = f.result.page1.taxYear;
+      if (year === null) { unknownYear = true; continue; }
+      if (businessYears.has(year)) { notes.push(`Two business returns for ${year} were added. The first one is used.`); continue; }
+      businessYears.add(year);
+      const l = f.result.page1.lines;
+      const found = at(year);
+      put(found, "grossReceipts", l.grossReceipts, year);
+      put(found, "officerCompensation", l.officerCompensation, year);
+      put(found, "interest", l.interest, year);
+      put(found, "depreciation", l.depreciation, year);
+      put(found, "businessIncome", l.ordinaryBusinessIncome, year);
+      const sheet = f.result.scheduleL;
+      if (sheet?.rows.totalAssets?.endOfYear != null) {
+        found.totalAssets = { amount: sheet.rows.totalAssets.endOfYear, where: `Form 1120-S (${year}), Schedule L, total assets, end of year` };
+      }
+      if (sheet && sheet.totalLiabilities.endOfYear !== null && sheet.missing.length === 0) {
+        found.totalLiabilities = { amount: sheet.totalLiabilities.endOfYear, where: `Form 1120-S (${year}), Schedule L, liability lines added together, end of year` };
+      }
+    }
+    if (f.kind === "1120" && businessKind === "C corporation" && f.result.page1) {
+      const year = f.result.page1.taxYear;
+      if (year === null) { unknownYear = true; continue; }
+      if (businessYears.has(year)) { notes.push(`Two business returns for ${year} were added. The first one is used.`); continue; }
+      businessYears.add(year);
+      const l = f.result.page1.lines;
+      const found = at(year);
+      put(found, "grossReceipts", l.grossReceipts, year);
+      put(found, "officerCompensation", l.officerCompensation, year);
+      put(found, "interest", l.interest, year);
+      put(found, "depreciation", l.depreciation, year);
+      put(found, "businessIncome", l.taxableIncomeBeforeLossDeduction, year);
+      put(found, "corporateTax", l.totalTax, year);
+      const sheet = f.result.scheduleL;
+      if (sheet?.rows.totalAssets?.endOfYear != null) {
+        found.totalAssets = { amount: sheet.rows.totalAssets.endOfYear, where: `Form 1120 (${year}), Schedule L, total assets, end of year` };
+      }
+      if (sheet && sheet.totalLiabilities.endOfYear !== null && sheet.missing.length === 0) {
+        found.totalLiabilities = { amount: sheet.totalLiabilities.endOfYear, where: `Form 1120 (${year}), Schedule L, liability lines added together, end of year` };
+      }
+    }
+    if (f.kind === "1040") {
+      if (businessKind === "sole proprietor") {
+        if (f.result.scheduleCs.length > 1) notes.push("More than one Schedule C was added. The first one is used: one business for now.");
+        const c = f.result.scheduleCs[0];
+        const year = c?.taxYear ?? null;
+        if (c && year === null) unknownYear = true;
+        if (c && year !== null) {
+          if (businessYears.has(year)) notes.push(`Two Schedule Cs for ${year} were added. The first one is used.`);
+          else {
+            businessYears.add(year);
+            const found = at(year);
+            put(found, "grossReceipts", c.lines.grossReceipts, year);
+            put(found, "mortgageInterest", c.lines.mortgageInterest, year);
+            put(found, "otherInterest", c.lines.otherInterest, year);
+            put(found, "depreciation", c.lines.depreciation, year);
+            put(found, "businessIncome", c.lines.netProfit, year);
+          }
+        }
+      }
+      const own = f.result.form1040;
+      if (own && own.taxYear !== null) {
+        const found = at(own.taxYear);
+        put(found, "wages", own.lines.wages, own.taxYear);
+        put(found, "personalTax", own.lines.totalTax, own.taxYear);
+      }
+    }
+  }
+  if (unknownYear) notes.push("The tax year of one return could not be read, so it was left out.");
+
+  const years = [...businessYears].sort((a, b) => a - b).slice(-3);
+  if (years.length > 0 && years.length < 3) {
+    notes.push(`A lender asks for three years of returns. ${years.length === 1 ? "One year was" : "Two years were"} added.`);
+  }
+  for (let i = 1; i < years.length; i += 1) {
+    if (years[i]! - years[i - 1]! > 1) notes.push(`The return for ${years[i]! - 1} is missing.`);
+  }
+
+  const rows: Row[] = SPECS[businessKind].map((spec) => ({
+    ...spec,
+    emptyMeansNone: spec.emptyMeansNone ?? false,
+    cells: Object.fromEntries(years.map((year) => [year, byYear.get(year)?.[spec.id] ?? { amount: null, where: "" }])),
+  }));
+  return { businessKind, years, rows, notes };
+}
+
+const key = (id: RowId, year: number) => `${id}:${year}`;
+
+/** The amount the check uses for a cell: the user's change, or what was read, or zero where empty means none. */
+export function valueOf(review: Review, changes: Changes, id: RowId, year: number): number | null {
+  const changed = changes[key(id, year)];
+  if (changed !== undefined) return changed;
+  const row = review.rows.find((r) => r.id === id);
+  if (!row) return null;
+  const read = row.cells[year]?.amount ?? null;
+  return read === null && row.emptyMeansNone ? 0 : read;
+}
+
+export function isChanged(changes: Changes, id: RowId, year: number): boolean {
+  return changes[key(id, year)] !== undefined;
+}
+
+export function withChange(changes: Changes, id: RowId, year: number, amount: number | null): Changes {
+  const next = { ...changes };
+  if (amount === null) delete next[key(id, year)];
+  else next[key(id, year)] = amount;
+  return next;
+}
+
+/** The cells the check cannot run without and that have no number yet. */
+export function stillNeeded(review: Review, changes: Changes): Array<{ id: RowId; label: string; year: number }> {
+  const out: Array<{ id: RowId; label: string; year: number }> = [];
+  for (const row of review.rows) {
+    if (!row.required) continue;
+    for (const year of review.years) {
+      if (valueOf(review, changes, row.id, year) === null) out.push({ id: row.id, label: row.label, year });
+    }
+  }
+  return out;
+}
+
+/** One year's cash available, from the reviewed numbers. Null when a number it needs is missing. */
+export function cashAvailable(review: Review, changes: Changes, year: number): number | null {
+  const v = (id: RowId) => valueOf(review, changes, id, year);
+  if (review.businessKind === "C corporation") {
+    return cashAvailableFromCCorporationReturn({
+      businessIncome: v("businessIncome"),
+      depreciation: v("depreciation"),
+      interest: v("interest"),
+      incomeTax: v("corporateTax"),
+    });
+  }
+  if (review.businessKind === "sole proprietor") {
+    const mortgage = v("mortgageInterest");
+    const other = v("otherInterest");
+    return cashAvailableFromReturn({
+      businessIncome: v("businessIncome"),
+      depreciation: v("depreciation"),
+      interest: mortgage === null || other === null ? null : mortgage + other,
+    });
+  }
+  return cashAvailableFromReturn({ businessIncome: v("businessIncome"), depreciation: v("depreciation"), interest: v("interest") });
+}
+
+/** What the owners took in wages: officer compensation for a corporation, the household's wages for a sole proprietor. */
+export function ownerWages(review: Review, changes: Changes, year: number): number | null {
+  return valueOf(review, changes, review.businessKind === "sole proprietor" ? "wages" : "officerCompensation", year);
+}
+
+/** The years in the shape the check takes. Null until every needed number is there. */
+export function yearFigures(review: Review, changes: Changes): YearFigures[] | null {
+  if (review.years.length === 0) return null;
+  const out: YearFigures[] = [];
+  for (const year of review.years) {
+    const cash = cashAvailable(review, changes, year);
+    const wages = ownerWages(review, changes, year);
+    const tax = valueOf(review, changes, "personalTax", year);
+    if (cash === null || wages === null || tax === null) return null;
+    // The check takes wages and tax as amounts paid, never below zero.
+    out.push({ year, cashAvailable: cash, ownerWages: Math.max(0, wages), personalIncomeTax: Math.max(0, tax) });
+  }
+  return out;
+}
+
+/** Whole dollars with thousands separators. A negative amount is shown in brackets, as on a return. */
+export function money(amount: number): string {
+  const whole = Math.round(Math.abs(amount)).toLocaleString("en-US");
+  return amount < 0 ? `(${whole})` : whole;
+}
+
+/** Reads what a user typed as an amount. Returns null for an empty box and undefined when it is not a number. */
+export function typedAmount(text: string): number | null | undefined {
+  const t = text.trim();
+  if (t === "") return null;
+  const negative = /^\(.*\)$/.test(t) || t.startsWith("-");
+  const digits = t.replace(/^\(|\)$/g, "").replace(/^-/, "").replace(/[$,\s]/g, "");
+  if (!/^\d+(\.\d+)?$/.test(digits)) return undefined;
+  return negative ? -Number(digits) : Number(digits);
+}

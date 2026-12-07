@@ -56,6 +56,8 @@ const LINK_BUTTON =
 export function Upload(props: {
   files: LoadedFile[];
   setFiles: (update: (files: LoadedFile[]) => LoadedFile[]) => void;
+  /** Called when the sample files are chosen, so the sample company's loan answers can be filled in too. */
+  onSamples: () => void;
   onContinue: () => void;
 }) {
   const { files, setFiles, onContinue } = props;
@@ -76,13 +78,15 @@ export function Upload(props: {
   const fromFiles = (chosen: FileList | null | undefined) =>
     add(Array.from(chosen ?? []).map((f) => ({ name: f.name, blob: f })));
 
-  const fromSamples = () =>
-    add(
+  const fromSamples = () => {
+    props.onSamples();
+    return add(
       Object.entries(sampleUrls)
         .map(([path, url]) => ({ name: sampleName(path), url }))
         .sort((a, b) => b.name.localeCompare(a.name))
         .map((s) => ({ name: s.name, blob: s.url().then((address) => fetch(address)).then((response) => response.blob()) })),
     );
+  };
 
   const anyRead = files.some((f) => f.row.ok);
 

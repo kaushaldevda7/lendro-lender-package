@@ -28,6 +28,8 @@ export interface CheckInputs {
   continuingBusinessDebtAnnualPayments: number;
   /** Yearly payments on household debts, such as a mortgage or car loan. */
   householdDebtAnnualPayments: number;
+  /** Another business the owners hold 20% or more of: its yearly cash for debt payments, and its yearly debt payments. */
+  otherBusiness?: { cashAvailable: number; debtAnnualPayments: number };
 }
 
 /** Where a business coverage figure stands, from weakest to strongest. */
@@ -100,6 +102,8 @@ export function runCheck(inputs: CheckInputs): CheckResult {
         personalIncomeTax: y.personalIncomeTax,
         livingCosts: inputs.livingCosts,
         householdDebtAnnualPayments: inputs.householdDebtAnnualPayments,
+        otherBusinessCashAvailable: inputs.otherBusiness?.cashAvailable ?? 0,
+        otherBusinessDebtAnnualPayments: inputs.otherBusiness?.debtAnnualPayments ?? 0,
       });
       return {
         year: y.year,

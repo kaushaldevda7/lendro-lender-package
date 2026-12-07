@@ -21,7 +21,17 @@ Newest entry first. One entry for every working session.
 - Phase 3 has started. The Upload step works in the browser at `/check` on the preview: choose or drop PDFs, or try the made-up sample files. Each file is read on the user's computer and named back ("Form 1120-S, tax year 2025"). A scan, a file that is not a PDF and an unsupported form each get a plain message. Tested in a real browser on a desktop and a phone width: no request left the site except the anonymous counter.
 - The service now serves every built file itself, so the check page, its script and the PDF worker all carry the same security headers.
 - Design choice: the "A business I'm buying" button from the design is left out for now, because KD decided the first version is for owners.
-- 98 tests pass.
+- The made-up sample company now covers three years, on three different years of IRS forms: its Form 1120-S and K-1 for 2023, 2024 and 2025, and the owner's Form 1040 for each year (`tools/make_sample_three_years.py`). Blank 2023 and 2024 forms were downloaded from irs.gov through KD's Chrome. Every form is tested on the 2023, 2024, 2025 and 2026 layouts.
+- All four steps of the free check work on the preview at `/check`: Upload, Review, Loan and Results. With the sample files it shows the approved design's figures: 1.60x, 1.40x, largest loan $1.28M, and the same three lender questions. On Review, any number can be corrected or typed, and it is then marked as changed by the user. On Results, the loan can be changed and everything updates.
+- The check now counts another business the owner holds (KD's decision 3): its cash is added and its debt payments too, in global coverage only. Hand-worked: 312,000 / 218,677 = 1.43.
+- Tested in a real browser at desktop and phone width. No request left the site except the anonymous counter.
+- 129 tests pass.
+
+**Not built yet in the free check**
+
+- The Review step shows the form, page and line a number came from, not a picture of the lines around it. The design's "two different amounts" flag (Form 4562 against page 1) is not built.
+- "This year so far" is collected on the Loan step and kept for the package. The free check does not use it.
+- "Save this check" and the full package box are not built. The Results step says the package cannot be bought yet.
 
 **One slip, fixed**
 
@@ -36,11 +46,12 @@ Newest entry first. One entry for every working session.
 
 1. Form 1065 and its K-1 (the scheduled session's task).
 2. The 1120-S K-1 and Schedule E page 2 are not yet used in the household figures.
-3. Phase 3: the Review step, then Loan and Results.
+3. Phase 3 leftovers listed above, then Phase 4: the PDF and Excel package.
 
 **Questions for KD**
 
 - Will KD add hello@lendro.ai to the lendro.ai mailbox before launch? Yes or no.
+- The Loan step starts household living costs at $36,000 a year, as in the approved design, and tells the user to replace it. Keep that starting figure? Yes or no.
 
 ## 6 December 2026, ninth session: the K-1 reader, and blank forms sorted by year
 

@@ -18,6 +18,9 @@ A user's tax returns and typed numbers never leave their computer. So all readin
 ## Tools
 
 - TypeScript, Vite and Vitest, pinned to exact versions in `package.json`.
+- Payment: the user pays on Stripe's own page, reached through `/pay`. No Stripe script is ever loaded on Lendro's pages. Stripe sends the browser back to `/check?paid=<checkout session id>`, and the service asks Stripe whether that session was paid (`worker/pay.js`). A paid session from Lendro's own payment link unlocks the downloads for 30 days. This is simpler than the plan's signed key and does the same job: the link the user comes back with is their 30-day re-download link, and the service holds one secret instead of two.
+- The one secret is `STRIPE_KEY`: a restricted Stripe key that can only read checkout sessions. KD creates it in Stripe and stores it in Cloudflare. It is never in this repository or in a session. The payment link's address and id are public and live in `wrangler.jsonc`.
+- While the user pays, their check is held in their own browser's storage (`src/app/held.ts`), for at most 30 days. It is cleared when a paid package is downloaded, or when they press "Delete them from this browser now".
 - The package files: `pdf-lib` draws the PDF and `fflate` zips the Excel file, both added on 7 December 2026 for Phase 4. Both run in the browser, so the package is made on the user's computer. They are loaded only when a package is asked for. The Excel file is written by `src/package/xlsx.ts` itself, which keeps the calculated lines as real formulas.
 - Screens: `preact`, added on 7 December 2026 at the start of Phase 3. It is small and close to plain HTML, which suits the approved design. The check is one page, `check.html`, with its code in `src/app`.
 - PDF reading: `pdfjs-dist` (pdf.js), the one runtime dependency so far. It opens the user's PDF in their own browser. Only `src/readers/pdfjs.ts` touches it.

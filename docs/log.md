@@ -2,6 +2,42 @@
 
 Newest entry first. One entry for every working session.
 
+## 7 December 2026, fourth live session: the payment step, in Stripe's test mode
+
+KD said the Stripe account is open and connected, in sandbox. Everything below is test mode: no real money can be taken.
+
+**Finished**
+
+- In Stripe's sandbox ("Lendro.AI sandbox"): the product "Lendro full package" at $129, one payment, and a payment link that sends the buyer back to the preview. No tax is collected, as the plan's tax table says. KD's accountant confirms that before live.
+- The service has two new addresses. `/pay` sends the user on to Stripe's page. `/paid` asks Stripe whether a checkout session was paid, and answers yes only for a complete, paid session from Lendro's own payment link that is no more than 30 days old. 19 tests cover it.
+- The Results step now has "Get the full package, $129" for a user's own files. Their numbers are held in their own browser while they pay. Back from Stripe, the step says the payment is confirmed and offers the PDF and the Excel file, made on their computer. After a download the held numbers are cleared, and there is a "Delete them from this browser now" button.
+- Tested in a real browser with Stripe stood in for: pay, come back, download both files, numbers cleared, and the not-paid and not-set-up messages. 182 tests pass.
+
+**Waiting for KD: one secret**
+
+- The service cannot ask Stripe anything until KD stores a Stripe key in Cloudflare. Until then the preview says "Payments are not switched on yet." Steps for KD:
+  1. In the Stripe sandbox: Developers, API keys, create a restricted key. Give it one permission: Checkout Sessions, Read. Copy the key (it starts `rk_test_`).
+  2. In Cloudflare: Workers and Pages, `lendro-preview`, Settings, Variables and secrets, Add. Type: Secret. Name: `STRIPE_KEY`. Value: the key.
+- Then KD makes one test purchase on the preview with Stripe's test card 4242 4242 4242 4242, any future date and any CVC.
+
+**Known limits**
+
+- One payment unlocks the downloads for 30 days and is not tied to one set of numbers, so a buyer could make a package for a second business in that time.
+- The receipt is Stripe's own email receipt. KD switches customer emails on in Stripe's settings.
+
+**Still needs KD's yes before live**
+
+- Going live on lendro.ai, the live Stripe key and payment link, the refund terms (30 days, no questions asked), and the lawyer's and accountant's checks.
+
+**Next**
+
+1. KD's test purchase.
+2. The Form 4562 cross-check and Schedule E page 2.
+
+**Questions for KD**
+
+- Has KD stored `STRIPE_KEY` in Cloudflare, and did the test purchase deliver the package? Yes or no.
+
 ## 7 December 2026, third live session: Save this check, and the K-1s put to use
 
 **Finished**

@@ -8,6 +8,13 @@
   "d1_databases": [
     { "binding": "COUNTS", "database_name": "lendro-counts", "database_id": "150f662f-939c-415f-87d7-ab84f58453a4" }
   ],
+  // Stripe's payment page for the full package, and the id that marks a payment as Lendro's own. Both are public.
+  // These are the sandbox (test mode) ones: no real money. The live ones replace them only with KD's yes.
+  // The Stripe key itself is a secret that KD sets in Cloudflare under the name STRIPE_KEY. It is never written here.
+  "vars": {
+    "PAYMENT_LINK_URL": "https://buy.stripe.com/test_fZu14m1LDcqMbTh2CW1Fe00",
+    "PAYMENT_LINK_ID": "plink_1Uk8xKBk7xsbIjWNGS08MI4s"
+  },
   // The built pages in dist are served through the service, so every file gets the security headers.
   "assets": { "directory": "./dist", "binding": "ASSETS", "run_worker_first": true }
 }

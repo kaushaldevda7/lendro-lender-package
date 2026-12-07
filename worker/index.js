@@ -3,8 +3,11 @@
  * It never receives a document or a number from one: see signal.js.
  *
  * Bindings: COUNTS (D1 database) and ASSETS (the built files in dist).
+ * Settings: PAYMENT_LINK_URL and PAYMENT_LINK_ID (public, in wrangler.jsonc) and STRIPE_KEY (a secret KD sets in
+ * Cloudflare: a restricted Stripe key that can only read checkout sessions).
  */
 
+import { checkPaid } from "./pay.js";
 import { signalKey } from "./signal.js";
 
 /**
@@ -46,6 +49,18 @@ export default {
         .bind(day, key)
         .run();
       return respond("", 204, {});
+    }
+
+    // "Get the full package": on to Stripe's own payment page.
+    if (url.pathname === "/pay") {
+      if (!env.PAYMENT_LINK_URL) return respond("Payment is not set up yet.", 503, { "Content-Type": "text/plain; charset=utf-8" });
+      return respond("", 302, { Location: env.PAYMENT_LINK_URL, "Cache-Control": "no-store" });
+    }
+
+    // Back from Stripe: was this checkout session paid?
+    if (url.pathname === "/paid") {
+      const answer = await checkPaid(url.searchParams.get("id"), env);
+      return respond(JSON.stringify(answer.body), answer.status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
     }
 
     if (request.method !== "GET" && request.method !== "HEAD") {

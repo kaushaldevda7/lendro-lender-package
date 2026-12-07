@@ -9,7 +9,8 @@ import { coverageStatus, lenderQuestions, shortDollars } from "./questions";
 import { cashAvailable, money, ownerWages, valueOf, yearFigures, type Changes, type Review } from "./review";
 import { runCheck } from "../engine/check";
 import { useState } from "preact/hooks";
-import { BACK, CARD, Field, Problems, SECONDARY } from "./ui";
+import type { Unlock } from "./held";
+import { BACK, CARD, Field, PRIMARY, Problems, SECONDARY } from "./ui";
 
 const x = (value: number | null) => (value === null ? "n/a" : `${value.toFixed(2)}x`);
 const minus = (amount: number) => (amount === 0 ? "0" : `(${money(amount)})`);
@@ -61,6 +62,13 @@ export function ResultsStep(props: {
   sampleOnly: boolean;
   /** The check as a small file's text, for "Save this check". */
   savedText: () => string;
+  /** Where the payment stands: null when the user has not come back from the payment page. */
+  unlock: Unlock | null;
+  /** True while the user's numbers are held in this browser. */
+  isHeld: boolean;
+  onDeleteHeld: () => void;
+  /** Holds the numbers in this browser and goes to Stripe's payment page. */
+  onPay: () => void;
   onBack: () => void;
 }) {
   const { review, changes, form, setForm } = props;
@@ -143,19 +151,23 @@ export function ResultsStep(props: {
 
   const questions = lenderQuestions(review, changes, result);
 
+  const paid = props.unlock === "paid";
   const download = async (kind: "pdf" | "xlsx") => {
     setMaking(true);
     try {
       // The package code is loaded only when it is asked for.
       const { buildPackage } = await import("../package/model");
       const model = buildPackage({ review, changes, form, inputs, result, today: new Date() });
+      const name = paid ? `Lendro package${form.businessName.trim() === "" ? "" : ` - ${form.businessName.trim().replace(/[^\w .-]+/g, " ").slice(0, 60)}`}` : "Lendro sample package";
       if (kind === "pdf") {
         const { packagePdf } = await import("../package/pdf");
-        save(await packagePdf(model), "Lendro sample package.pdf", "application/pdf");
+        save(await packagePdf(model), `${name}.pdf`, "application/pdf");
       } else {
         const { packageXlsx } = await import("../package/xlsx");
-        save(packageXlsx(model), "Lendro sample package.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        save(packageXlsx(model), `${name}.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
       }
+      // As the plan says: once a paid package is downloaded, the numbers held in this browser for the payment are cleared.
+      if (paid) props.onDeleteHeld();
     } finally {
       setMaking(false);
     }
@@ -207,21 +219,56 @@ export function ResultsStep(props: {
         )}
       </div>
 
-      <div style={`${CARD}; padding: 24px; display: flex; flex-direction: column; gap: 12px`}>
+      <div style={`${CARD}; padding: 24px; display: flex; flex-direction: column; gap: 12px; ${paid ? "border-color: #0B6B4F" : ""}`}>
         <h2 style="margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em">Full package</h2>
-        <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #46515F">
-          Your file, in the format lenders use: a PDF and an Excel file with a source line for every figure. It cannot be bought yet.
-        </p>
-        {props.sampleOnly && (
+        {paid ? (
           <>
+            <p role="status" style="margin: 0; font-size: 15px; line-height: 1.5; font-weight: 600; color: #0B6B4F">Your payment is confirmed. Your package is ready.</p>
             <div style="display: flex; flex-wrap: wrap; gap: 12px">
-              <button type="button" disabled={making} onClick={() => void download("pdf")} style={SECONDARY}>See the sample package, PDF</button>
-              <button type="button" disabled={making} onClick={() => void download("xlsx")} style={SECONDARY}>See the sample package, Excel</button>
+              <button type="button" disabled={making} onClick={() => void download("pdf")} style={PRIMARY}>Download the PDF</button>
+              <button type="button" disabled={making} onClick={() => void download("xlsx")} style={PRIMARY}>Download the Excel file</button>
             </div>
             <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6675">
-              Made on this computer from the made-up sample company's files.
+              Made on this computer. The link you came back with keeps working for 30 days: keep it, and use "Save this check" below so you can make the package again.
             </p>
           </>
+        ) : (
+          <>
+            <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #46515F">
+              Your file, in the format lenders use: a PDF and an Excel file with a source line for every figure. $129, one payment.
+            </p>
+            {props.unlock === "checking" && <p role="status" style="margin: 0; font-size: 15px; font-weight: 600">Checking your payment…</p>}
+            {props.unlock === "not paid" && <p role="status" style="margin: 0; font-size: 15px; font-weight: 600; color: #8A1C1C">That payment was not completed, or its 30 days have passed.</p>}
+            {props.unlock === "try again" && <p role="status" style="margin: 0; font-size: 15px; font-weight: 600; color: #5C4300">Your payment could not be checked just now. Reload this page in a minute.</p>}
+            {props.unlock === "not set up" && <p role="status" style="margin: 0; font-size: 15px; font-weight: 600; color: #5C4300">Payments are not switched on yet.</p>}
+            {!props.sampleOnly && props.unlock !== "checking" && (
+              <div>
+                <button type="button" onClick={props.onPay} style={PRIMARY}>Get the full package, $129</button>
+              </div>
+            )}
+            {!props.sampleOnly && (
+              <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6675">
+                You pay on Stripe's page. Your numbers stay in this browser while you pay, and your tax returns are never sent.
+              </p>
+            )}
+            {props.sampleOnly && (
+              <>
+                <div style="display: flex; flex-wrap: wrap; gap: 12px">
+                  <button type="button" disabled={making} onClick={() => void download("pdf")} style={SECONDARY}>See the sample package, PDF</button>
+                  <button type="button" disabled={making} onClick={() => void download("xlsx")} style={SECONDARY}>See the sample package, Excel</button>
+                </div>
+                <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6675">
+                  Made on this computer from the made-up sample company's files.
+                </p>
+              </>
+            )}
+          </>
+        )}
+        {props.isHeld && (
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 13px; color: #46515F">
+            <span>Your numbers are held in this browser.</span>
+            <button type="button" onClick={props.onDeleteHeld} style={`${BACK}; font-size: 13px`}>Delete them from this browser now</button>
+          </div>
         )}
       </div>
 

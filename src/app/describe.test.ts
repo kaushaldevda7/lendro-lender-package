@@ -36,6 +36,13 @@ describe("what the Upload step says about a file", () => {
     );
   });
 
+  it("names a partnership return and a partner's K-1", async () => {
+    expect((await row(`${returns}harbor-street-bakery-1065-2025-form-fields.pdf`, "p.pdf")).title).toBe("Form 1065, tax year 2025");
+    expect((await row(`${returns}harbor-street-bakery-1065-k1-partner-one-2025-printed-text.pdf`, "k.pdf")).title).toBe(
+      "Schedule K-1 (Form 1065), tax year 2025",
+    );
+  });
+
   it("says plainly when a file cannot be used, and what to do", () => {
     expect(describeFile("old return.pdf", 12, { kind: "scan" })).toMatchObject({
       ok: false,
@@ -44,7 +51,6 @@ describe("what the Upload step says about a file", () => {
     });
     expect(describeFile("notes.docx", 0, { kind: "unopenable" }).title).toBe("This file can't be opened");
     expect(describeFile("w2.pdf", 1, { kind: "other" }).detail).toBe("w2.pdf is not Form 1040, 1120-S, 1065 or 1120.");
-    expect(describeFile("lp.pdf", 5, { kind: "1065" }).ok).toBe(false);
   });
 
   it("the counter signal never carries the file's name", async () => {

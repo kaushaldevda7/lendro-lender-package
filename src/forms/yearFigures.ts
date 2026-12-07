@@ -11,7 +11,7 @@ import type { F1040, ScheduleC } from "./f1040";
 import type { F1120Page1 } from "./f1120";
 import type { F1120SPage1 } from "./f1120s";
 
-export type BusinessKind = "S corporation" | "C corporation" | "sole proprietor";
+export type BusinessKind = "S corporation" | "C corporation" | "partnership" | "sole proprietor";
 
 export interface YearFromReturns {
   businessKind: BusinessKind;

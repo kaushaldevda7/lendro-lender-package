@@ -79,6 +79,7 @@ describe("sorting dropped files", () => {
     expect(await kind(`${returns}harbor-street-bakery-1120s-k1-2025-form-fields.pdf`)).toBe("1120-S");
     expect(await kind(`${returns}sample-owner-schedule-e-2025-printed-text.pdf`)).toBe("1040");
     expect(await kind("tests/fixtures/irs-blank/2025/f1065.pdf")).toBe("1065");
+    expect(await kind(`${returns}harbor-street-bakery-1065-2025-printed-text.pdf`)).toBe("1065");
     expect(await kind("tests/fixtures/irs-blank/2025/f1065sk1.pdf")).toBe("1065");
     expect(await kind("tests/fixtures/irs-blank/2025/f4562.pdf")).toBe("other");
   });

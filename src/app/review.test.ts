@@ -91,9 +91,22 @@ describe("the Review table", () => {
     expect(yearFigures(sole, {})).toEqual([{ year: 2025, cashAvailable: 115_000, ownerWages: 48_000, personalIncomeTax: 24_733 }]);
   });
 
+  it("partnership: Form 1065 gives cash available and the partners' guaranteed payments", async () => {
+    const review = buildReview([await file("harbor-street-bakery-1065-2025-form-fields.pdf")]);
+    expect(review.businessKind).toBe("partnership");
+    // 184,200 + 41,500 + 22,800 = 248,500. Guaranteed payments 96,000. Liabilities 313,700.
+    expect(cashAvailable(review, {}, 2025)).toBe(248_500);
+    expect(valueOf(review, {}, "officerCompensation", 2025)).toBe(96_000);
+    expect(valueOf(review, {}, "totalLiabilities", 2025)).toBe(313_700);
+    expect(stillNeeded(review, {})).toEqual([{ id: "personalTax", label: "Personal income tax", year: 2025 }]);
+    expect(yearFigures(review, withChange({}, "personalTax", 2025, 30_000))).toEqual([
+      { year: 2025, cashAvailable: 248_500, ownerWages: 96_000, personalIncomeTax: 30_000 },
+    ]);
+  });
+
   it("says so when nothing usable was added, or a year is missing in the middle", async () => {
     expect(buildReview([{ kind: "scan" }, { kind: "other" }]).notes).toEqual([
-      "No business return was read yet. Add Form 1120-S, Form 1120 or Schedule C.",
+      "No business return was read yet. Add Form 1120-S, Form 1065, Form 1120 or Schedule C.",
     ]);
     const gap = buildReview([
       await file("harbor-street-bakery-1120s-2025-form-fields.pdf"),

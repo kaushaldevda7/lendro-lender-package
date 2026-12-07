@@ -207,7 +207,7 @@ export function Upload(props: {
       )}
 
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6675">
-        Reads Forms 1040, 1120-S and 1120 with their schedules and K-1s. Form 1065 is next. One business and one owner
+        Reads Forms 1040, 1120-S, 1065 and 1120 with their schedules and K-1s. One business and one owner
         for now.
       </p>
     </main>

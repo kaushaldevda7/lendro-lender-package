@@ -97,6 +97,17 @@ const SPECS: Record<BusinessKind, RowSpec[]> = {
     { id: "wages", group: "Owner", label: "Wages", from: "Form 1040", required: false },
     { id: "personalTax", group: "Owner", label: "Personal income tax", from: "Form 1040", required: true },
   ],
+  partnership: [
+    { id: "grossReceipts", group: "Business income", label: "Gross receipts", from: "Form 1065", required: false },
+    { id: "officerCompensation", group: "Business income", label: "Guaranteed payments to partners", from: "Form 1065", required: false, emptyMeansNone: true },
+    { id: "interest", group: "Business income", label: "Interest expense", from: "Form 1065", required: true },
+    { id: "depreciation", group: "Business income", label: "Depreciation", from: "Form 1065", required: true },
+    { id: "businessIncome", group: "Business income", label: "Ordinary business income", from: "Form 1065", required: true },
+    { id: "totalAssets", group: "Balance sheet", label: "Total assets", from: "Schedule L", required: false },
+    { id: "totalLiabilities", group: "Balance sheet", label: "Total liabilities", from: "Schedule L, liability lines added up", required: false },
+    { id: "wages", group: "Owner", label: "Wages", from: "Form 1040", required: false },
+    { id: "personalTax", group: "Owner", label: "Personal income tax", from: "Form 1040", required: true },
+  ],
   "sole proprietor": [
     { id: "grossReceipts", group: "Business income", label: "Gross receipts", from: "Schedule C", required: false },
     { id: "mortgageInterest", group: "Business income", label: "Mortgage interest", from: "Schedule C", required: false, emptyMeansNone: true },
@@ -120,13 +131,14 @@ export function buildReview(files: readonly ReadFile[]): Review {
   for (const f of files) {
     if (f.kind === "1120-S" && f.result.page1) kinds.add("S corporation");
     if (f.kind === "1120" && f.result.page1) kinds.add("C corporation");
+    if (f.kind === "1065" && f.result.page1) kinds.add("partnership");
     if (f.kind === "1040" && f.result.scheduleCs.length > 0) kinds.add("sole proprietor");
   }
-  const order: BusinessKind[] = ["S corporation", "C corporation", "sole proprietor"];
+  const order: BusinessKind[] = ["S corporation", "C corporation", "partnership", "sole proprietor"];
   const businessKind = order.find((k) => kinds.has(k)) ?? null;
   if (kinds.size > 1) notes.push(`More than one kind of business return was added. The check uses the ${businessKind}.`);
   if (!businessKind) {
-    return { businessKind: null, years: [], rows: [], notes: ["No business return was read yet. Add Form 1120-S, Form 1120 or Schedule C."] };
+    return { businessKind: null, years: [], rows: [], notes: ["No business return was read yet. Add Form 1120-S, Form 1065, Form 1120 or Schedule C."] };
   }
 
   const byYear = new Map<number, Found>();
@@ -179,6 +191,26 @@ export function buildReview(files: readonly ReadFile[]): Review {
         found.totalLiabilities = { amount: sheet.totalLiabilities.endOfYear, where: `Form 1120 (${year}), Schedule L, liability lines added together, end of year` };
       }
     }
+    if (f.kind === "1065" && businessKind === "partnership" && f.result.page1) {
+      const year = f.result.page1.taxYear;
+      if (year === null) { unknownYear = true; continue; }
+      if (businessYears.has(year)) { notes.push(`Two business returns for ${year} were added. The first one is used.`); continue; }
+      businessYears.add(year);
+      const l = f.result.page1.lines;
+      const found = at(year);
+      put(found, "grossReceipts", l.grossReceipts, year);
+      put(found, "officerCompensation", l.guaranteedPayments, year);
+      put(found, "interest", l.interest, year);
+      put(found, "depreciation", l.depreciation, year);
+      put(found, "businessIncome", l.ordinaryBusinessIncome, year);
+      const sheet = f.result.scheduleL;
+      if (sheet?.rows.totalAssets?.endOfYear != null) {
+        found.totalAssets = { amount: sheet.rows.totalAssets.endOfYear, where: `Form 1065 (${year}), Schedule L, total assets, end of year` };
+      }
+      if (sheet && sheet.totalLiabilities.endOfYear !== null && sheet.missing.length === 0) {
+        found.totalLiabilities = { amount: sheet.totalLiabilities.endOfYear, where: `Form 1065 (${year}), Schedule L, liability lines added together, end of year` };
+      }
+    }
     if (f.kind === "1040") {
       if (businessKind === "sole proprietor") {
         if (f.result.scheduleCs.length > 1) notes.push("More than one Schedule C was added. The first one is used: one business for now.");
@@ -205,6 +237,9 @@ export function buildReview(files: readonly ReadFile[]): Review {
         put(found, "personalTax", own.lines.totalTax, own.taxYear);
       }
     }
+  }
+  if (businessKind === "partnership") {
+    notes.push("A partnership has more than one owner. For now the check counts one owner's household, with all partners' guaranteed payments.");
   }
   if (unknownYear) notes.push("The tax year of one return could not be read, so it was left out.");
 
@@ -282,7 +317,7 @@ export function cashAvailable(review: Review, changes: Changes, year: number): n
   return cashAvailableFromReturn({ businessIncome: v("businessIncome"), depreciation: v("depreciation"), interest: v("interest") });
 }
 
-/** What the owners took in wages: officer compensation for a corporation, the household's wages for a sole proprietor. */
+/** What the owners took in wages: officer compensation for a corporation, guaranteed payments for a partnership, the household's wages for a sole proprietor. */
 export function ownerWages(review: Review, changes: Changes, year: number): number | null {
   return valueOf(review, changes, review.businessKind === "sole proprietor" ? "wages" : "officerCompensation", year);
 }

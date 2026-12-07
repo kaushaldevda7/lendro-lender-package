@@ -90,7 +90,7 @@ export function ResultsStep(props: { review: Review; changes: Changes; form: Loa
   const kind = review.businessKind;
 
   const business: Array<{ label: string; cells: string[]; total?: boolean }> = [
-    { label: kind === "S corporation" ? "Ordinary business income" : kind === "C corporation" ? "Taxable income before loss deduction" : "Net profit", cells: each((y) => money(v("businessIncome", y))) },
+    { label: kind === "S corporation" || kind === "partnership" ? "Ordinary business income" : kind === "C corporation" ? "Taxable income before loss deduction" : "Net profit", cells: each((y) => money(v("businessIncome", y))) },
     { label: "Depreciation added back", cells: each((y) => money(v("depreciation", y))) },
     { label: "Interest added back", cells: each((y) => money(kind === "sole proprietor" ? v("mortgageInterest", y) + v("otherInterest", y) : v("interest", y))) },
   ];
@@ -104,7 +104,7 @@ export function ResultsStep(props: { review: Review; changes: Changes; form: Loa
 
   const household: Array<{ label: string; cells: string[]; total?: boolean }> = [
     { label: "Cash available from the business", cells: each((y) => money(cash(y))) },
-    { label: kind === "sole proprietor" ? "Household wages" : "Owner wages", cells: each((y) => money(ownerWages(review, changes, y) ?? 0)) },
+    { label: kind === "sole proprietor" ? "Household wages" : kind === "partnership" ? "Guaranteed payments to partners" : "Owner wages", cells: each((y) => money(ownerWages(review, changes, y) ?? 0)) },
     { label: "Personal income tax", cells: each((y) => minus(v("personalTax", y))) },
     { label: "Living costs, your estimate", cells: each(() => minus(inputs.livingCosts)) },
   ];

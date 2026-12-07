@@ -22,6 +22,8 @@ function taxYearOf(read: ReadFile): number | null {
       return read.result.page1?.taxYear ?? read.result.k1s[0]?.taxYear ?? null;
     case "1120":
       return read.result.page1?.taxYear ?? null;
+    case "1065":
+      return read.result.page1?.taxYear ?? read.result.k1s[0]?.taxYear ?? null;
     case "1040":
       return (
         read.result.form1040?.taxYear ?? read.result.scheduleCs[0]?.taxYear ?? read.result.scheduleE?.taxYear ?? null
@@ -34,6 +36,7 @@ function taxYearOf(read: ReadFile): number | null {
 /** Which part of a return the file holds, when it is not the whole thing. */
 function partOf(read: ReadFile): string {
   if (read.kind === "1120-S" && !read.result.page1) return "Schedule K-1 (Form 1120-S)";
+  if (read.kind === "1065" && !read.result.page1) return "Schedule K-1 (Form 1065)";
   if (read.kind === "1040" && !read.result.form1040) {
     if (read.result.scheduleCs.length > 0) return "Schedule C (Form 1040)";
     return "Schedule E (Form 1040)";
@@ -46,18 +49,12 @@ export function describeFile(fileName: string, pageCount: number, dropped: Dropp
   switch (dropped.kind) {
     case "1120-S":
     case "1120":
+    case "1065":
     case "1040": {
       const year = taxYearOf(dropped);
       const title = year === null ? partOf(dropped) : `${partOf(dropped)}, tax year ${year}`;
       return { ok: true, title, detail: `${fileName} · ${pages}`, signal: { form: dropped.kind, year } };
     }
-    case "1065":
-      return {
-        ok: false,
-        title: "Form 1065 can't be read yet",
-        detail: `${fileName} is a partnership return. You can type its numbers in.`,
-        signal: { form: "1065", year: null },
-      };
     case "scan":
       return {
         ok: false,

@@ -1,8 +1,10 @@
 /**
- * Form 1040, the owner's personal return, and Schedule C, the business of a sole proprietor.
+ * Form 1040, the owner's personal return, with Schedule C (the business of a sole proprietor) and
+ * Schedule E page 1 (property the owner rents out).
  *
  * From the 1040 the check needs the household's wages, adjusted gross income and total tax.
  * From Schedule C it needs the business's receipts, depreciation, interest and net profit.
+ * From Schedule E it needs the totals for all rented property: rents, mortgage interest, depreciation and the result.
  */
 
 import type { PageContent } from "../readers/page";
@@ -78,18 +80,55 @@ export function readScheduleCs(pages: readonly PageContent[]): ScheduleC[] {
   });
 }
 
+// ---- Schedule E ----
+
+export type ScheduleELine = "rentsReceived" | "mortgageInterest" | "depreciation" | "rentalIncome";
+
+const SCHEDULE_E_RULES: Record<ScheduleELine, CellRule> = {
+  rentsReceived: { labels: ["23a"], words: /Total of all amounts reported on line 3 for all rental properties/i },
+  mortgageInterest: { labels: ["23c"], words: /Total of all amounts reported on line 12 for all properties/i },
+  depreciation: { labels: ["23d"], words: /Total of all amounts reported on line 18 for all properties/i },
+  rentalIncome: { labels: ["26"], words: /Total rental real estate and royalty income or \(loss\)/i },
+};
+
+/** True for any page of Schedule E (Form 1040). */
+export function isScheduleEPage(page: PageContent): boolean {
+  const all = allText(page);
+  return /Income or Loss From Rental Real Estate and Royalties/i.test(all) || /Schedule E \(Form 1040\) 20\d\d/.test(all);
+}
+
+export interface ScheduleE {
+  taxYear: number | null;
+  lines: Partial<Record<ScheduleELine, FoundLine<"1040 Schedule E">>>;
+  missing: ScheduleELine[];
+}
+
+/**
+ * Null when the file has no Schedule E. The totals are looked for on every Schedule E page, because the 2026 form
+ * moved the last of them to page 2, and an owner with more than three properties files several first pages with
+ * the totals on only one of them.
+ */
+export function readScheduleE(pages: readonly PageContent[]): ScheduleE | null {
+  const own = pages.filter(isScheduleEPage);
+  if (own.length === 0) return null;
+  const year = /Schedule E \(Form 1040\) (20\d\d)/.exec(own.map(allText).join(" "));
+  return { taxYear: year ? Number(year[1]) : null, ...readCells(own, SCHEDULE_E_RULES, "1040 Schedule E") };
+}
+
 // ---- The whole file ----
 
 export interface F1040Return {
   /** Null when the file does not hold Form 1040 itself. */
   form1040: F1040 | null;
   scheduleCs: ScheduleC[];
+  /** Null when the file has no Schedule E. */
+  scheduleE: ScheduleE | null;
   /** In plain words, what the owner still has to type or add. Empty when everything was found. */
   toAsk: string[];
 }
 
 export function isF1040File(pages: readonly PageContent[]): boolean {
-  return pages.some((p) => isF1040Page(p) || isScheduleCPage(p));
+  return pages.some((p) => isF1040Page(p) || isScheduleCPage(p) || isScheduleEPage(p));
 }
 
 /** Interest lines on Schedule C are often left empty because there was none, so an empty one is not asked for. */
@@ -111,5 +150,12 @@ export function readF1040Return(pages: readonly PageContent[]): F1040Return {
       if (line.amount === null && !MAY_BE_EMPTY.includes(name)) toAsk.push(`Schedule C: ${name}`);
     }
   }
-  return { form1040, scheduleCs, toAsk };
+  const scheduleE = readScheduleE(pages);
+  if (scheduleE) {
+    for (const name of scheduleE.missing) toAsk.push(`Schedule E: ${name}`);
+    for (const [name, line] of Object.entries(scheduleE.lines)) {
+      if (line.amount === null && (name === "rentsReceived" || name === "rentalIncome")) toAsk.push(`Schedule E: ${name}`);
+    }
+  }
+  return { form1040, scheduleCs, scheduleE, toAsk };
 }

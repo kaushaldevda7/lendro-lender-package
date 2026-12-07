@@ -16,3 +16,13 @@ export function cashAvailableFromReturn(figures: ReturnFigures): number | null {
   if (businessIncome === null || depreciation === null || interest === null) return null;
   return businessIncome + depreciation + interest;
 }
+
+/**
+ * The same for a C corporation, which pays its own income tax: the tax is taken off, because it left the business.
+ * Returns null when any figure is not known.
+ */
+export function cashAvailableFromCCorporationReturn(figures: ReturnFigures & { incomeTax: number | null }): number | null {
+  const beforeTax = cashAvailableFromReturn(figures);
+  if (beforeTax === null || figures.incomeTax === null) return null;
+  return beforeTax - figures.incomeTax;
+}

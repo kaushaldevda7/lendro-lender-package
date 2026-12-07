@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 import type { PageContent } from "../readers/page";
 import { readPage } from "../readers/pdfjs";
-import { isF1120SScheduleL, readF1120SScheduleL } from "./f1120sScheduleL";
+import { isScheduleL, readScheduleL } from "./scheduleL";
 
 async function pages(path: string): Promise<PageContent[]> {
   const pdf = await getDocument({ data: new Uint8Array(readFileSync(path)), useSystemFonts: true }).promise;
@@ -15,12 +15,12 @@ async function pages(path: string): Promise<PageContent[]> {
 describe("Form 1120-S, Schedule L, saved with form fields", () => {
   it("finds the balance sheet page by its printed words", async () => {
     const all = await pages("tests/fixtures/returns/harbor-street-bakery-1120s-2025-form-fields.pdf");
-    expect(all.filter(isF1120SScheduleL).map((p) => p.pageNumber)).toEqual([4]);
+    expect(all.filter(isScheduleL).map((p) => p.pageNumber)).toEqual([4]);
   });
 
   it("matches the made-up sample's truth file, and the approved design", async () => {
     const all = await pages("tests/fixtures/returns/harbor-street-bakery-1120s-2025-form-fields.pdf");
-    const found = readF1120SScheduleL(all.find(isF1120SScheduleL)!);
+    const found = readScheduleL(all.find(isScheduleL)!);
     const truth = JSON.parse(
       readFileSync("tests/fixtures/returns/harbor-street-bakery-1120s-2025.truth.json", "utf8"),
     ) as { scheduleL: Record<string, { beginningOfYear: number; endOfYear: number }>; totalLiabilities: object };
@@ -44,7 +44,7 @@ describe("Form 1120-S, Schedule L, saved with form fields", () => {
 
   it("reads a blank balance sheet as empty, with no total", async () => {
     const all = await pages("tests/fixtures/irs-blank/2025/f1120s.pdf");
-    const found = readF1120SScheduleL(all.find(isF1120SScheduleL)!);
+    const found = readScheduleL(all.find(isScheduleL)!);
     expect(found.missing).toEqual([]);
     expect(found.totalLiabilities).toEqual({ beginningOfYear: null, endOfYear: null });
   });

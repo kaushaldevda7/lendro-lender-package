@@ -1,0 +1,60 @@
+{
+  "form": "1120",
+  "taxYear": 2025,
+  "madeUp": true,
+  "lines": {
+    "name": "HARBOR STREET BAKERY LLC (MADE-UP SAMPLE, C CORPORATION)",
+    "ein": "00-0000000",
+    "D": 612400,
+    "1a": 1412600,
+    "1b": 0,
+    "1c": 1412600,
+    "2": 621500,
+    "3": 791100,
+    "11": 791100,
+    "12": 96000,
+    "13": 268400,
+    "14": 14200,
+    "16": 72000,
+    "17": 31700,
+    "18": 22800,
+    "20": 41500,
+    "22": 9600,
+    "24": 18300,
+    "26": 32400,
+    "27": 606900,
+    "28": 184200,
+    "30": 184200,
+    "31": 38682
+  },
+  "scheduleL": {
+    "15": {
+      "beginningOfYear": 598100,
+      "endOfYear": 612400
+    },
+    "16": {
+      "beginningOfYear": 44800,
+      "endOfYear": 41200
+    },
+    "17": {
+      "beginningOfYear": 37900,
+      "endOfYear": 38500
+    },
+    "18": {
+      "beginningOfYear": 24300,
+      "endOfYear": 22400
+    },
+    "20": {
+      "beginningOfYear": 214500,
+      "endOfYear": 196600
+    },
+    "28": {
+      "beginningOfYear": 598100,
+      "endOfYear": 612400
+    }
+  },
+  "totalLiabilities": {
+    "beginningOfYear": 321500,
+    "endOfYear": 298700
+  }
+}

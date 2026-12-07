@@ -1,6 +1,6 @@
 /**
- * Form 1120-S, Schedule L (balance sheet): finds total assets and the liability lines when the return is saved
- * with form fields. Each row has four amount columns. The second is the beginning of the year and the fourth,
+ * Schedule L (balance sheet) of Forms 1120-S and 1120, which print it the same way: finds total assets and the
+ * liability lines. Each row has four amount columns. The second is the beginning of the year and the fourth,
  * the one furthest right, is the end of the year.
  *
  * Total liabilities is not a line on the form. It is the liability lines added together.
@@ -35,7 +35,7 @@ export interface YearEnds {
   endOfYear: number | null;
 }
 
-export interface F1120SScheduleL {
+export interface ScheduleL {
   rows: Partial<Record<ScheduleLRow, YearEnds>>;
   /** The liability lines added together. Null when none of them holds an amount. */
   totalLiabilities: YearEnds;
@@ -44,7 +44,7 @@ export interface F1120SScheduleL {
 }
 
 /** True when the page's printed text says it holds Schedule L. */
-export function isF1120SScheduleL(page: PageContent): boolean {
+export function isScheduleL(page: PageContent): boolean {
   const all = page.texts.map((t) => t.text).join(" ");
   return /Schedule L/.test(all) && /Balance Sheets per Books/i.test(all);
 }
@@ -71,7 +71,7 @@ function printedRow(page: PageContent, words: RegExp): YearEnds | undefined {
   };
 }
 
-export function readF1120SScheduleL(page: PageContent): F1120SScheduleL {
+export function readScheduleL(page: PageContent): ScheduleL {
   const printed = page.fields.length === 0;
   const labelled = page.fields.map((field) => ({ field, text: rowText(page, field) }));
   const rows: Partial<Record<ScheduleLRow, YearEnds>> = {};

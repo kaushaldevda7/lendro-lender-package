@@ -5,14 +5,15 @@
 
 import type { PageContent } from "../readers/page";
 import { isF1120SPage1, readF1120SPage1, type F1120SPage1 } from "./f1120s";
+import { linesToAsk } from "./lines";
 import { isF1120SK1, readF1120SK1, type F1120SK1 } from "./f1120sK1";
-import { isF1120SScheduleL, readF1120SScheduleL, type F1120SScheduleL } from "./f1120sScheduleL";
+import { isScheduleL, readScheduleL, type ScheduleL } from "./scheduleL";
 
 export interface F1120SReturn {
   /** Page 1 of the return. Null when the file does not hold it. */
   page1: F1120SPage1 | null;
   /** The balance sheet. Null when the file does not hold it. */
-  scheduleL: F1120SScheduleL | null;
+  scheduleL: ScheduleL | null;
   /** One entry for each K-1 in the file. */
   k1s: F1120SK1[];
   /** In plain words, what the owner still has to type or add. Empty when everything was found. */
@@ -26,17 +27,14 @@ export function isF1120SFile(pages: readonly PageContent[]): boolean {
 
 export function readF1120SReturn(pages: readonly PageContent[]): F1120SReturn {
   const first = pages.find(isF1120SPage1);
-  const balance = pages.find(isF1120SScheduleL);
+  const balance = pages.find(isScheduleL);
   const page1 = first ? readF1120SPage1(first) : null;
-  const scheduleL = balance ? readF1120SScheduleL(balance) : null;
+  const scheduleL = balance ? readScheduleL(balance) : null;
   const k1s = pages.filter(isF1120SK1).map(readF1120SK1);
 
   const toAsk: string[] = [];
   if (!page1) toAsk.push("page 1 of Form 1120-S");
-  else {
-    for (const line of page1.missing) toAsk.push(`page 1: ${line}`);
-    for (const [name, found] of Object.entries(page1.lines)) if (found.amount === null) toAsk.push(`page 1: ${name}`);
-  }
+  else toAsk.push(...linesToAsk(page1));
   if (!scheduleL) toAsk.push("the balance sheet (Schedule L)");
   else {
     for (const row of scheduleL.missing) toAsk.push(`balance sheet: ${row}`);

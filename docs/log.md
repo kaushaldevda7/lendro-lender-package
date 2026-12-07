@@ -2,6 +2,17 @@
 
 Newest entry first. One entry for every working session.
 
+## 7 December 2026, live session with KD watching: work in progress
+
+**Read this first if you are the scheduled weekday session.** A live session is building right now and will push to `dev` for several hours. To avoid doing the same task twice:
+
+- The live session is doing: joining the three 1120-S readers into one result, returns saved as text on the page, Form 1120, and Form 1040 with Schedules C and E.
+- The scheduled session takes: **Form 1065 and its K-1** (a made-up sample with a truth file, and the reader, in new files `src/forms/f1065*.ts`). Touch no other reader. Run `git pull --rebase origin dev` before pushing.
+
+**Finished so far**
+
+- "Who is behind Lendro?" reworded on KD's instruction: no "small company", no name.
+
 ## 6 December 2026, ninth session: the K-1 reader, and blank forms sorted by year
 
 **Finished**

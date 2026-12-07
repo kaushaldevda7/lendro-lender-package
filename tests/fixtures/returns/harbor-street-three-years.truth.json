@@ -1,0 +1,75 @@
+{
+  "madeUp": true,
+  "years": {
+    "2025": {
+      "form1040": {
+        "wages": 96000,
+        "totalIncome": 280200,
+        "adjustedGrossIncome": 280200,
+        "totalTax": 36500
+      }
+    },
+    "2024": {
+      "form1120S": {
+        "grossReceipts": 1502800,
+        "officerCompensation": 96000,
+        "interest": 25100,
+        "depreciation": 44000,
+        "ordinaryBusinessIncome": 201300,
+        "cashAvailable": 270400
+      },
+      "scheduleL": {
+        "totalAssets": {
+          "beginningOfYear": 571300,
+          "endOfYear": 598100
+        },
+        "totalLiabilities": {
+          "beginningOfYear": 339800,
+          "endOfYear": 321500
+        }
+      },
+      "k1": {
+        "allocationPercent": 100,
+        "ordinaryBusinessIncome": 201300,
+        "distributions": 130000
+      },
+      "form1040": {
+        "wages": 96000,
+        "totalIncome": 297300,
+        "adjustedGrossIncome": 297300,
+        "totalTax": 38900
+      }
+    },
+    "2023": {
+      "form1120S": {
+        "grossReceipts": 1455000,
+        "officerCompensation": 96000,
+        "interest": 27400,
+        "depreciation": 46200,
+        "ordinaryBusinessIncome": 181400,
+        "cashAvailable": 255000
+      },
+      "scheduleL": {
+        "totalAssets": {
+          "beginningOfYear": 548900,
+          "endOfYear": 571300
+        },
+        "totalLiabilities": {
+          "beginningOfYear": 358000,
+          "endOfYear": 339800
+        }
+      },
+      "k1": {
+        "allocationPercent": 100,
+        "ordinaryBusinessIncome": 181400,
+        "distributions": 118000
+      },
+      "form1040": {
+        "wages": 96000,
+        "totalIncome": 277400,
+        "adjustedGrossIncome": 277400,
+        "totalTax": 37000
+      }
+    }
+  }
+}

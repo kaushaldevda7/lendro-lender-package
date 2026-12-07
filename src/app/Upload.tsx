@@ -4,8 +4,6 @@
 
 import { useRef, useState } from "preact/hooks";
 import { readFile } from "../forms/readFile";
-import sampleK1 from "../../tests/fixtures/returns/harbor-street-bakery-1120s-k1-2025-form-fields.pdf?url";
-import sampleReturn from "../../tests/fixtures/returns/harbor-street-bakery-1120s-2025-form-fields.pdf?url";
 import { describeFile, summaryLine, type Dropped, type FileRow } from "./describe";
 import { pagesOfFile } from "./openPdf";
 import { send } from "./signal";
@@ -16,11 +14,25 @@ export interface LoadedFile {
   dropped: Dropped;
 }
 
-/** The made-up sample company's files, served from Lendro's own address. */
-const SAMPLES = [
-  { name: "Harbor Street Bakery 2025 return (made-up sample).pdf", url: sampleReturn },
-  { name: "Harbor Street Bakery 2025 K-1 (made-up sample).pdf", url: sampleK1 },
-];
+/**
+ * The made-up sample company's loan file: three years of its return and K-1, and three years of the owner's
+ * personal return. Served from Lendro's own address, and fetched only when the button is pressed.
+ */
+const sampleUrls = import.meta.glob<string>(
+  [
+    "../../tests/fixtures/returns/harbor-street-bakery-1120s-202?-form-fields.pdf",
+    "../../tests/fixtures/returns/harbor-street-bakery-1120s-k1-202?-form-fields.pdf",
+    "../../tests/fixtures/returns/harbor-street-owner-1040-202?-form-fields.pdf",
+  ],
+  { query: "?url", import: "default" },
+);
+
+function sampleName(path: string): string {
+  const year = /-(20\d\d)-form-fields/.exec(path)?.[1] ?? "";
+  if (path.includes("-k1-")) return `Harbor Street Bakery ${year} K-1 (made-up sample).pdf`;
+  if (path.includes("owner-1040")) return `Owner personal return ${year} (made-up sample).pdf`;
+  return `Harbor Street Bakery ${year} return (made-up sample).pdf`;
+}
 
 let nextId = 1;
 
@@ -65,7 +77,12 @@ export function Upload(props: {
     add(Array.from(chosen ?? []).map((f) => ({ name: f.name, blob: f })));
 
   const fromSamples = () =>
-    add(SAMPLES.map((s) => ({ name: s.name, blob: fetch(s.url).then((response) => response.blob()) })));
+    add(
+      Object.entries(sampleUrls)
+        .map(([path, url]) => ({ name: sampleName(path), url }))
+        .sort((a, b) => b.name.localeCompare(a.name))
+        .map((s) => ({ name: s.name, blob: s.url().then((address) => fetch(address)).then((response) => response.blob()) })),
+    );
 
   const anyRead = files.some((f) => f.row.ok);
 

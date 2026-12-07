@@ -39,7 +39,7 @@ export const EMPTY_FORM: LoanForm = {
   term: "",
   purpose: "",
   loans: [],
-  // The approved design's starting estimate. The step tells the user to replace it with their own figure.
+  // The approved design's starting estimate, confirmed by KD on 7 December 2026. The step tells the user to replace it with their own figure.
   living: "36,000",
   soFar: { through: "", sales: "", profit: "", depreciation: "", interest: "", owns: "", owes: "" },
   other: { has: false, name: "", cash: "", debt: "" },

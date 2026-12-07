@@ -26,11 +26,15 @@ Newest entry first. One entry for every working session.
 2. "Save this check" as a small file on the user's computer.
 3. The payment step, once KD has set up the payment account.
 
+**KD's answers, 7 December 2026, in chat**
+
+- Yes: KD will add hello@lendro.ai to the lendro.ai mailbox before launch.
+- Yes: $36,000 a year stays as the starting figure for household living costs.
+- Yes: the sample package stays downloadable on the preview, for the made-up sample files only.
+
 **Questions for KD**
 
-- Will KD add hello@lendro.ai to the lendro.ai mailbox before launch? Yes or no.
-- Keep $36,000 a year as the starting figure for household living costs? Yes or no.
-- May the sample package stay downloadable on the preview, for the made-up sample files only? Yes or no.
+- None open.
 
 ## 7 December 2026, scheduled weekday session: Form 1065 and its K-1
 

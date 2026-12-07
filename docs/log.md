@@ -2,6 +2,31 @@
 
 Newest entry first. One entry for every working session.
 
+## 7 December 2026, third live session: Save this check, and the K-1s put to use
+
+**Finished**
+
+- "Save this check" on the Results step writes the user's numbers, changes and loan answers to a small file on their computer (about 11 KB for the sample). "Open a saved check" on the Upload step reads it back to the same answer. The file holds no page of a tax return, and it is never sent anywhere. A file that is not a saved check, or is damaged, is refused whole. An opened check is never treated as the free sample, so the sample package cannot be had for other numbers by editing a saved file.
+- The K-1s are now used. Each owner's share, share of income and cash taken out is kept for each year. The K-1s are checked against the return: when they cover the whole business and add up to a different income, the Review step says so. When an S corporation's K-1 is for part of the business, it says the check counts the whole business and one owner's household for now.
+- A new lender question: when the owners took out more cash than the business earned in a year. It is asked only when the K-1s on file cover the whole business.
+- Tested in a real browser: save, reopen, a wrong file refused. 167 tests pass.
+
+**Not built yet**
+
+- Payment, receipts and the unlock after payment. They need KD's payment account and KD's yes.
+- Schedule E page 2 (income from other businesses) in the household figures.
+- The picture of source lines on Review, and the Form 4562 cross-check.
+
+**Next**
+
+1. The Form 4562 cross-check: depreciation on page 1 against Form 4562.
+2. Schedule E page 2.
+3. The payment step, once KD has set up the payment account.
+
+**Questions for KD**
+
+- Which payment company will Lendro use, and has KD opened the account? The plan's choice is recorded in the plan; the keys go in the hosting account, never in a session.
+
 ## 7 December 2026, second live session: Form 1065 connected, the package files
 
 **Finished**

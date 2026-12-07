@@ -54,6 +54,17 @@ export interface Review {
   rows: Row[];
   /** Things the user should know, in plain words. */
   notes: string[];
+  /** What the K-1s say for each year: each owner's share, share of income and cash taken out. */
+  owners: Record<number, OwnerShare[]>;
+}
+
+export interface OwnerShare {
+  /** The owner's share of the business, as a percentage. */
+  percent: number | null;
+  /** The owner's share of the business's income. */
+  income: number | null;
+  /** Cash the owner took out of the business. */
+  distributions: number | null;
 }
 
 /** The user's typed changes: "rowId:year" -> amount. */
@@ -138,7 +149,7 @@ export function buildReview(files: readonly ReadFile[]): Review {
   const businessKind = order.find((k) => kinds.has(k)) ?? null;
   if (kinds.size > 1) notes.push(`More than one kind of business return was added. The check uses the ${businessKind}.`);
   if (!businessKind) {
-    return { businessKind: null, years: [], rows: [], notes: ["No business return was read yet. Add Form 1120-S, Form 1065, Form 1120 or Schedule C."] };
+    return { businessKind: null, years: [], rows: [], notes: ["No business return was read yet. Add Form 1120-S, Form 1065, Form 1120 or Schedule C."], owners: {} };
   }
 
   const byYear = new Map<number, Found>();
@@ -256,7 +267,53 @@ export function buildReview(files: readonly ReadFile[]): Review {
     emptyMeansNone: spec.emptyMeansNone ?? false,
     cells: Object.fromEntries(years.map((year) => [year, byYear.get(year)?.[spec.id] ?? { amount: null, where: "" }])),
   }));
-  return { businessKind, years, rows, notes };
+  // The K-1s: each owner's share for each year, checked against the return.
+  const owners: Record<number, OwnerShare[]> = {};
+  for (const f of files) {
+    if (f.kind === "1120-S" && businessKind === "S corporation") {
+      for (const k of f.result.k1s) {
+        if (k.taxYear !== null) (owners[k.taxYear] ??= []).push({ percent: k.allocationPercent, income: k.ordinaryBusinessIncome, distributions: k.distributions });
+      }
+    }
+    if (f.kind === "1065" && businessKind === "partnership") {
+      for (const k of f.result.k1s) {
+        if (k.taxYear !== null) (owners[k.taxYear] ??= []).push({ percent: k.profitSharePercent, income: k.ordinaryBusinessIncome, distributions: k.distributions });
+      }
+    }
+  }
+  for (const year of years) {
+    const shares = owners[year] ?? [];
+    const whole = wholeBusiness(shares);
+    const income = byYear.get(year)?.businessIncome?.amount ?? null;
+    if (whole && income !== null && shares.every((o) => o.income !== null)) {
+      const added = shares.reduce((sum, o) => sum + o.income!, 0);
+      // Each K-1 is rounded to the dollar, so a difference of a dollar for each K-1 is not a disagreement.
+      if (Math.abs(added - income) > shares.length) {
+        notes.push(`For ${year}, the K-1s add up to ${money(added)} of income but the return shows ${money(income)}. Check that the files belong together.`);
+      }
+    }
+    if (businessKind === "S corporation" && shares.length > 0 && !whole) {
+      const known = shares.filter((o) => o.percent !== null);
+      if (known.length > 0) {
+        notes.push(`The ${year} K-1${known.length === 1 ? ` shows a ${known[0]!.percent}% share` : "s do not add up to 100%"}. The check counts the whole business and one owner's household for now.`);
+      }
+    }
+  }
+
+  return { businessKind, years, rows, notes, owners };
+}
+
+/** True when the K-1s on file cover the whole business: their shares add up to 100%. */
+export function wholeBusiness(shares: readonly OwnerShare[]): boolean {
+  if (shares.length === 0 || shares.some((o) => o.percent === null)) return false;
+  return Math.abs(shares.reduce((sum, o) => sum + o.percent!, 0) - 100) < 0.01;
+}
+
+/** Cash all owners took out in a year. Null unless the K-1s on file cover the whole business. */
+export function distributions(review: Review, year: number): number | null {
+  const shares = review.owners[year] ?? [];
+  if (!wholeBusiness(shares)) return null;
+  return shares.reduce((sum, o) => sum + (o.distributions ?? 0), 0);
 }
 
 const key = (id: RowId, year: number) => `${id}:${year}`;

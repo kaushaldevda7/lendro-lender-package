@@ -60,12 +60,16 @@ export function Upload(props: {
   setFiles: (update: (files: LoadedFile[]) => LoadedFile[]) => void;
   /** Called when the sample files are chosen, so the sample company's loan answers can be filled in too. */
   onSamples: () => void;
+  /** Opens a check saved earlier. Returns false when the file is not a saved check. */
+  onOpenSaved: (fileText: string) => boolean;
   onContinue: () => void;
 }) {
   const { files, setFiles, onContinue } = props;
   const [busy, setBusy] = useState(false);
   const [over, setOver] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
+  const savedPicker = useRef<HTMLInputElement>(null);
+  const [savedProblem, setSavedProblem] = useState(false);
 
   async function add(list: Array<{ name: string; blob: Blob | Promise<Blob> }>, sample = false) {
     if (list.length === 0) return;
@@ -207,6 +211,31 @@ export function Upload(props: {
             </button>
           </div>
         </>
+      )}
+
+      <input
+        ref={savedPicker}
+        type="file"
+        accept="application/json,.json"
+        hidden
+        onChange={(event) => {
+          const input = event.currentTarget;
+          const chosen = input.files?.[0];
+          if (!chosen) return;
+          void chosen.text().then((fileText) => {
+            setSavedProblem(!props.onOpenSaved(fileText));
+            input.value = "";
+          });
+        }}
+      />
+      {files.length === 0 && (
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; color: #46515F">
+          <span>Saved a check before?</span>
+          <button type="button" onClick={() => savedPicker.current?.click()} style={LINK_BUTTON}>
+            Open a saved check
+          </button>
+          {savedProblem && <span role="status" style="color: #8A1C1C; font-weight: 600">That file is not a saved Lendro check.</span>}
+        </div>
       )}
 
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6675">

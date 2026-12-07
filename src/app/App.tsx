@@ -10,6 +10,7 @@ import { LoanStep } from "./LoanStep";
 import { ResultsStep } from "./ResultsStep";
 import { buildReview, type Changes } from "./review";
 import { ReviewStep } from "./ReviewStep";
+import { fromSavedText, toSavedText } from "./saved";
 import { send } from "./signal";
 import { Upload, type LoadedFile } from "./Upload";
 
@@ -89,6 +90,15 @@ export function App() {
             setReached(0);
           }}
           onSamples={() => setForm(SAMPLE_FORM)}
+          onOpenSaved={(fileText) => {
+            const saved = fromSavedText(fileText);
+            if (!saved) return false;
+            setFiles(saved.files);
+            setChanges(saved.changes);
+            setForm(saved.form);
+            setReached(0);
+            return true;
+          }}
           onContinue={() => go("Review")}
         />
       )}
@@ -101,6 +111,7 @@ export function App() {
           form={form}
           setForm={setForm}
           sampleOnly={files.length > 0 && files.every((f) => f.sample)}
+          savedText={() => toSavedText({ files, changes, form }, new Date())}
           onBack={() => go("Loan")}
         />
       )}

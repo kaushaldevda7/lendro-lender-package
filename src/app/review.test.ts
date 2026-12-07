@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { runCheck } from "../engine/check";
 import { readFile, type ReadFile } from "../forms/readFile";
 import { pagesOf } from "../testing/pdf";
-import { buildReview, cashAvailable, isChanged, money, stillNeeded, typedAmount, valueOf, withChange, yearFigures } from "./review";
+import { buildReview, cashAvailable, distributions, isChanged, money, stillNeeded, typedAmount, valueOf, withChange, yearFigures } from "./review";
 
 const returns = "tests/fixtures/returns/";
 const file = async (name: string): Promise<ReadFile> => readFile(await pagesOf(returns + name));
@@ -102,6 +102,58 @@ describe("the Review table", () => {
     expect(yearFigures(review, withChange({}, "personalTax", 2025, 30_000))).toEqual([
       { year: 2025, cashAvailable: 248_500, ownerWages: 96_000, personalIncomeTax: 30_000 },
     ]);
+  });
+
+  it("reads each owner's share from the K-1s and checks them against the return", async () => {
+    const review = buildReview(await sampleCompany());
+    expect(review.owners[2025]).toEqual([{ percent: 100, income: 184_200, distributions: 120_000 }]);
+    expect(distributions(review, 2024)).toBe(130_000);
+    expect(review.notes).toEqual([]);
+
+    // Two partners, 60% and 40%: 110,520 + 73,680 = 184,200, which is the return's income, so there is no note about it.
+    const partners = buildReview([
+      await file("harbor-street-bakery-1065-2025-form-fields.pdf"),
+      await file("harbor-street-bakery-1065-k1-partner-one-2025-form-fields.pdf"),
+      await file("harbor-street-bakery-1065-k1-partner-two-2025-form-fields.pdf"),
+    ]);
+    expect(partners.owners[2025]!.map((o) => o.percent)).toEqual([60, 40]);
+    expect(partners.notes.some((n) => n.includes("add up to"))).toBe(false);
+
+    // One partner's K-1 alone does not cover the business, so nothing is concluded from it.
+    const one = buildReview([
+      await file("harbor-street-bakery-1065-2025-form-fields.pdf"),
+      await file("harbor-street-bakery-1065-k1-partner-one-2025-form-fields.pdf"),
+    ]);
+    expect(distributions(one, 2025)).toBeNull();
+
+    // A K-1 from another year's income: the 2024 K-1 (201,300) against the 2025 return (184,200) is not compared,
+    // because each K-1 is filed under its own tax year.
+    const mixed = buildReview([
+      await file("harbor-street-bakery-1120s-2025-form-fields.pdf"),
+      await file("harbor-street-bakery-1120s-k1-2024-form-fields.pdf"),
+    ]);
+    expect(mixed.notes.some((n) => n.includes("add up to"))).toBe(false);
+  });
+
+  it("says when the K-1 and the return disagree, and when the K-1 is for part of the business", () => {
+    const line = (amount: number) => ({ amount, source: { form: "1120-S" as const, pageNumber: 1, printedLine: "22", fieldName: "", rowText: "" } });
+    const make = (percent: number, income: number): ReadFile => ({
+      kind: "1120-S",
+      result: {
+        page1: { taxYear: 2025, lines: { ordinaryBusinessIncome: line(100_000), depreciation: line(0), interest: line(0), officerCompensation: line(0) }, missing: [] },
+        scheduleL: null,
+        k1s: [{ taxYear: 2025, allocationPercent: percent, ordinaryBusinessIncome: income, distributions: 150_000, missing: [] }],
+        toAsk: [],
+      },
+    });
+    expect(buildReview([make(100, 90_000)]).notes).toContain(
+      "For 2025, the K-1s add up to 90,000 of income but the return shows 100,000. Check that the files belong together.",
+    );
+    expect(buildReview([make(50, 50_000)]).notes).toContain(
+      "The 2025 K-1 shows a 50% share. The check counts the whole business and one owner's household for now.",
+    );
+    const whole = buildReview([make(100, 100_000)]);
+    expect(distributions(whole, 2025)).toBe(150_000);
   });
 
   it("says so when nothing usable was added, or a year is missing in the middle", async () => {

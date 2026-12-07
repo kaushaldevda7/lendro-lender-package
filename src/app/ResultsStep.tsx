@@ -59,6 +59,8 @@ export function ResultsStep(props: {
   setForm: (form: LoanForm) => void;
   /** True when every file is one of Lendro's made-up samples. Only then can the sample package be downloaded. */
   sampleOnly: boolean;
+  /** The check as a small file's text, for "Save this check". */
+  savedText: () => string;
   onBack: () => void;
 }) {
   const { review, changes, form, setForm } = props;
@@ -221,6 +223,22 @@ export function ResultsStep(props: {
             </p>
           </>
         )}
+      </div>
+
+      <div style={`${CARD}; padding: 24px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px`}>
+        <div style="flex: 1 1 320px; min-width: 0; display: flex; flex-direction: column; gap: 4px">
+          <h2 style="margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.01em">Save this check</h2>
+          <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #46515F">
+            Saves your numbers and answers as a small file on this computer, so you can open them again later. Your tax returns are not in it.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => save(new TextEncoder().encode(props.savedText()), "Lendro check.json", "application/json")}
+          style={SECONDARY}
+        >
+          Save this check
+        </button>
       </div>
 
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6675">

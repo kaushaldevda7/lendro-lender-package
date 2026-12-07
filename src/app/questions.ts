@@ -4,7 +4,7 @@
  */
 
 import type { CheckResult } from "../engine/check";
-import { cashAvailable, valueOf, type Changes, type Review } from "./review";
+import { cashAvailable, distributions, money, valueOf, type Changes, type Review } from "./review";
 
 const x = (value: number) => `${value.toFixed(2)}x`;
 
@@ -32,6 +32,14 @@ export function lenderQuestions(review: Review, changes: Changes, result: CheckR
   for (const year of years) {
     const income = valueOf(review, changes, "businessIncome", year);
     if (income !== null && income < 0) out.push(`The business showed a loss in ${year}.`);
+  }
+
+  for (const year of years) {
+    const taken = distributions(review, year);
+    const income = valueOf(review, changes, "businessIncome", year);
+    if (taken !== null && income !== null && taken > income && taken > 0) {
+      out.push(`In ${year} the owners took out $${money(taken)}, more than the business's income of $${money(income)}.`);
+    }
   }
 
   const interest =

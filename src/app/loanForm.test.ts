@@ -78,6 +78,24 @@ describe("the Results step for the sample company", () => {
     ]);
   });
 
+  it("says when the owners took out more than the business earned", () => {
+    const line = (amount: number) => ({ amount, source: { form: "1120-S" as const, pageNumber: 1, printedLine: "", fieldName: "", rowText: "" } });
+    const review = buildReview([
+      {
+        kind: "1120-S",
+        result: {
+          page1: { taxYear: 2025, lines: { ordinaryBusinessIncome: line(100_000), depreciation: line(10_000), interest: line(0), officerCompensation: line(50_000) }, missing: [] },
+          scheduleL: null,
+          k1s: [{ taxYear: 2025, allocationPercent: 100, ordinaryBusinessIncome: 100_000, distributions: 150_000, missing: [] }],
+          toAsk: [],
+        },
+      },
+    ]);
+    const changes = withChange({}, "personalTax", 2025, 20_000);
+    const result = runCheck(checkInputs({ ...SAMPLE_FORM, amount: "200,000" }, yearFigures(review, changes)!)!);
+    expect(lenderQuestions(review, changes, result)).toContain("In 2025 the owners took out $150,000, more than the business's income of $100,000.");
+  });
+
   it("says when coverage is short, and counts numbers the user changed", async () => {
     const review = await sampleReview();
     const changes = withChange({}, "depreciation", 2025, 43_900);

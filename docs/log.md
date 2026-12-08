@@ -18,9 +18,7 @@ Newest entry first. One entry for every working session.
 - `STRIPE_KEY` in Cloudflare with four permissions (ninth session's entry), then one test purchase and one test refund.
 - The legal drafts to the lawyer. Sample returns printed from real tax programs, from accountants.
 
-**Question for KD**
-
-- Yes or no: should "Custom solutions" in the footer go to an email to hello@lendro.ai for now?
+- Answered yes by KD the same day: "Custom solutions" in the footer opens an email to hello@lendro.ai with the subject "Custom solutions", on the front page and on `/numbers`.
 
 ## 8 December 2026, eleventh live session: type the numbers yourself
 

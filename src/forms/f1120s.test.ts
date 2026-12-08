@@ -68,7 +68,8 @@ describe("reading an amount", () => {
     expect(readAmount("-500")).toBe(-500);
     expect(readAmount("0")).toBe(0);
     expect(readAmount("  ")).toBeNull();
-    expect(readAmount("$ 22,800.")).toBeUndefined();
+    expect(readAmount("$ 22,800.")).toBe(22800);
+    expect(readAmount("22,8oo")).toBeUndefined();
     expect(readAmount("see statement")).toBeUndefined();
   });
 });

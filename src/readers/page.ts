@@ -75,13 +75,17 @@ export function rowText(page: PageContent, field: PageField, tolerance = 5): str
 /**
  * Turns what is typed in a money field into a number.
  * Brackets or a leading minus mean a negative amount. An empty field is null, which is not the same as zero.
+ * A dot after whole dollars, as in "184,200.", is how many tax programs print an amount.
  * Returns undefined when the text is not an amount.
  */
 export function readAmount(raw: string): number | null | undefined {
   const text = raw.trim();
   if (text === "") return null;
   const negative = /^\(.*\)$/.test(text) || text.startsWith("-");
-  const digits = text.replace(/^\(|\)$/g, "").replace(/^-/, "").replace(/[$,\s]/g, "");
+  let digits = text.replace(/^\(|\)$/g, "").replace(/^-/, "").replace(/[$,\s]/g, "");
+  // Many tax programs print whole dollars with a dot after them: "184,200." Only for three digits or more, so a
+  // numbered point such as "7." in the form's own words is never taken for an amount.
+  if (/^\d{3,}\.$/.test(digits)) digits = digits.slice(0, -1);
   if (!/^\d+(\.\d+)?$/.test(digits)) return undefined;
   const value = Number(digits);
   return negative ? -value : value;

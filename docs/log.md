@@ -2,14 +2,28 @@
 
 Newest entry first. One entry for every working session.
 
+## 8 December 2026, tenth live session: the refund wording, and amounts printed with a dot
+
+**Finished**
+
+- KD said yes: the preview now says "Refund within 30 days, no questions asked" beside the pay button, on the price card, and in a new question "Can I get my money back?". The lawyer still reads the Refunds page before anything goes live.
+- Found by testing: many tax programs print whole dollars with a dot after them, "184,200." On a return printed that way, every amount came back empty and the user would have been asked to type all of them. No wrong number, but the tool would have been of no use on those returns.
+- Fix: an amount of three digits or more with a dot after it is read (`readAmount` in `src/readers/page.ts`). A numbered point such as "7." is still never an amount. No blank IRS form on file, 2023 to 2026, has text of that shape.
+- New test: every printed sample is read with its amounts rewritten five ways (dot after, cents, dollar sign, dollar sign and space, no commas) and must give the same figures (`src/forms/printedAmounts.test.ts`).
+- Not handled, and safe: a minus printed after the amount ("41,500-") or angle brackets. Those lines are asked for.
+- 263 tests pass.
+
+**Still waiting for KD**
+
+- `STRIPE_KEY` in Cloudflare with four permissions (ninth session's entry), then one test purchase and one test refund.
+- The legal drafts to the lawyer. Sample returns printed from real tax programs, from accountants.
+
 ## 8 December 2026: the Refunds draft matches the refund button
 
 - The Refunds draft at https://claude.ai/artifact/3PRYndoPZGsxZauG2rZsAf now says what the product does: "Get a refund" on the page, made at once; email only when that page is gone; the download link stops working after a refund. Its open questions are updated. Still a draft for the lawyer, not on the site.
 - Checked: the preview was built from the refund commit (`581141c`). `STRIPE_KEY` is still not stored in Cloudflare.
 
-**Question for KD**
-
-- Yes or no: show "Refund within 30 days, no questions asked" beside the pay button on the preview now, before the lawyer has read the Refunds page?
+- Answered yes by KD the same day: the refund line is shown beside the pay button on the preview.
 
 ## 8 December 2026, ninth live session: the refund button, in Stripe's test mode
 

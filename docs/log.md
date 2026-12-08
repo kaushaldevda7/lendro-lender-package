@@ -2,6 +2,15 @@
 
 Newest entry first. One entry for every working session.
 
+## 8 December 2026: the Refunds draft matches the refund button
+
+- The Refunds draft at https://claude.ai/artifact/3PRYndoPZGsxZauG2rZsAf now says what the product does: "Get a refund" on the page, made at once; email only when that page is gone; the download link stops working after a refund. Its open questions are updated. Still a draft for the lawyer, not on the site.
+- Checked: the preview was built from the refund commit (`581141c`). `STRIPE_KEY` is still not stored in Cloudflare.
+
+**Question for KD**
+
+- Yes or no: show "Refund within 30 days, no questions asked" beside the pay button on the preview now, before the lawyer has read the Refunds page?
+
 ## 8 December 2026, ninth live session: the refund button, in Stripe's test mode
 
 KD asked for refunds that happen by themselves, and said go ahead.

@@ -55,6 +55,15 @@ export function describeFile(fileName: string, pageCount: number, dropped: Dropp
       const title = year === null ? partOf(dropped) : `${partOf(dropped)}, tax year ${year}`;
       return { ok: true, title, detail: `${fileName} · ${pages}`, signal: { form: dropped.kind, year } };
     }
+    case "4562": {
+      const year = dropped.f4562[0]?.taxYear ?? null;
+      return {
+        ok: true,
+        title: year === null ? "Form 4562" : `Form 4562, tax year ${year}`,
+        detail: `${fileName} · ${pages}`,
+        signal: { form: "other", year },
+      };
+    }
     case "scan":
       return {
         ok: false,

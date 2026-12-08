@@ -2,6 +2,33 @@
 
 Newest entry first. One entry for every working session.
 
+## 7 December 2026, fifth live session: the Form 4562 cross-check
+
+**Finished**
+
+- Form 4562 is read: its total, line 22, from a return's own file or dropped on its own (`src/forms/f4562.ts`). With form fields or printed as text.
+- The cross-check from the approved design: when a year has one Form 4562 and its total differs from the depreciation on the return, the Review step, the Results questions and the package all say so, for example "For 2025, depreciation is 41,500 on Form 1120-S and 43,900 on Form 4562. The check uses 41,500." It never changes a number. With several Forms 4562 for one year, nothing is said, because they cannot be matched to one line.
+- The sample files now include a made-up 2025 Form 4562 totalling 43,900, as in the design, so the sample shows the cross-check.
+- 188 tests pass. Checked in a real browser with the sample files.
+
+**Decided not to build now**
+
+- Schedule E page 2 (income from partnerships and S corporations). For the owner of the business being checked, that income is the same money the check already counts from the business return, so adding it would count it twice. Telling the user's own business apart from their other ones needs the business names matched. The "Another business you own" block on the Loan step covers other businesses for now.
+
+**Still waiting for KD**
+
+- `STRIPE_KEY` is not stored in Cloudflare yet (checked 8 December, 01:19 UTC), so the preview says "Payments are not switched on yet." Steps are in the fourth session's entry below.
+
+**Next**
+
+1. KD's test purchase, once the key is stored.
+2. The picture of the source lines on the Review step.
+3. Phase 5 preparation that needs no yes: the words for the terms, privacy and refund pages, as drafts for KD and the lawyer.
+
+**Questions for KD**
+
+- Has KD stored `STRIPE_KEY` in Cloudflare, and did the test purchase deliver the package? Yes or no.
+
 ## 7 December 2026, fourth live session: the payment step, in Stripe's test mode
 
 KD said the Stripe account is open and connected, in sandbox. Everything below is test mode: no real money can be taken.

@@ -54,6 +54,8 @@ export interface Review {
   rows: Row[];
   /** Things the user should know, in plain words. */
   notes: string[];
+  /** Where Form 4562's total differs from the depreciation on the return. Shown on Review and in the package. */
+  depreciationDifferences: string[];
   /** What the K-1s say for each year: each owner's share, share of income and cash taken out. */
   owners: Record<number, OwnerShare[]>;
 }
@@ -149,7 +151,7 @@ export function buildReview(files: readonly ReadFile[]): Review {
   const businessKind = order.find((k) => kinds.has(k)) ?? null;
   if (kinds.size > 1) notes.push(`More than one kind of business return was added. The check uses the ${businessKind}.`);
   if (!businessKind) {
-    return { businessKind: null, years: [], rows: [], notes: ["No business return was read yet. Add Form 1120-S, Form 1065, Form 1120 or Schedule C."], owners: {} };
+    return { businessKind: null, years: [], rows: [], notes: ["No business return was read yet. Add Form 1120-S, Form 1065, Form 1120 or Schedule C."], depreciationDifferences: [], owners: {} };
   }
 
   const byYear = new Map<number, Found>();
@@ -300,7 +302,22 @@ export function buildReview(files: readonly ReadFile[]): Review {
     }
   }
 
-  return { businessKind, years, rows, notes, owners };
+  // Form 4562 against the depreciation on the return. Only when a year has exactly one Form 4562 with a total,
+  // because a return with several (one for each activity) cannot be matched to one line.
+  const depreciationDifferences: string[] = [];
+  const formName = SPECS[businessKind].find((spec) => spec.id === "depreciation")!.from;
+  for (const year of years) {
+    const forms = files.flatMap((f) => ("f4562" in f && f.f4562 ? f.f4562 : [])).filter((form) => form.taxYear === year && form.total !== null);
+    const onReturn = byYear.get(year)?.depreciation?.amount ?? null;
+    if (forms.length !== 1 || onReturn === null) continue;
+    const onForm = forms[0]!.total!.amount!;
+    if (onForm !== onReturn) {
+      depreciationDifferences.push(`For ${year}, depreciation is ${money(onReturn)} on ${formName} and ${money(onForm)} on Form 4562. The check uses ${money(onReturn)}.`);
+    }
+  }
+  notes.push(...depreciationDifferences);
+
+  return { businessKind, years, rows, notes, depreciationDifferences, owners };
 }
 
 /** True when the K-1s on file cover the whole business: their shares add up to 100%. */

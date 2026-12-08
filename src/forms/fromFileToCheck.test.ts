@@ -81,7 +81,8 @@ describe("sorting dropped files", () => {
     expect(await kind("tests/fixtures/irs-blank/2025/f1065.pdf")).toBe("1065");
     expect(await kind(`${returns}harbor-street-bakery-1065-2025-printed-text.pdf`)).toBe("1065");
     expect(await kind("tests/fixtures/irs-blank/2025/f1065sk1.pdf")).toBe("1065");
-    expect(await kind("tests/fixtures/irs-blank/2025/f4562.pdf")).toBe("other");
+    expect(await kind("tests/fixtures/irs-blank/2025/f4562.pdf")).toBe("4562");
+    expect(await kind("tests/fixtures/irs-blank/2025/f1040s1.pdf")).toBe("other");
   });
 
   it("a file with no text is a scan, and a missing box on Schedule C is not counted as zero", () => {

@@ -156,6 +156,21 @@ describe("the Review table", () => {
     expect(distributions(whole, 2025)).toBe(150_000);
   });
 
+  it("points out when Form 4562 and the return show different depreciation, and changes nothing", async () => {
+    const files = [...(await sampleCompany()), await file("harbor-street-bakery-4562-2025-form-fields.pdf")];
+    const review = buildReview(files);
+    const expected = "For 2025, depreciation is 41,500 on Form 1120-S and 43,900 on Form 4562. The check uses 41,500.";
+    expect(review.depreciationDifferences).toEqual([expected]);
+    expect(review.notes).toEqual([expected]);
+    expect(valueOf(review, {}, "depreciation", 2025)).toBe(41_500);
+    expect(cashAvailable(review, {}, 2025)).toBe(248_500);
+
+    // The same total on both, or no Form 4562, or two of them for one year: nothing is said.
+    expect(buildReview(await sampleCompany()).depreciationDifferences).toEqual([]);
+    const twice = buildReview([...files, await file("harbor-street-bakery-4562-2025-printed-text.pdf")]);
+    expect(twice.depreciationDifferences).toEqual([]);
+  });
+
   it("says so when nothing usable was added, or a year is missing in the middle", async () => {
     expect(buildReview([{ kind: "scan" }, { kind: "other" }]).notes).toEqual([
       "No business return was read yet. Add Form 1120-S, Form 1065, Form 1120 or Schedule C.",

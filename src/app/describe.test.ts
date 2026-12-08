@@ -43,6 +43,10 @@ describe("what the Upload step says about a file", () => {
     );
   });
 
+  it("names Form 4562 dropped on its own", async () => {
+    expect((await row(`${returns}harbor-street-bakery-4562-2025-form-fields.pdf`, "d.pdf")).title).toBe("Form 4562, tax year 2025");
+  });
+
   it("says plainly when a file cannot be used, and what to do", () => {
     expect(describeFile("old return.pdf", 12, { kind: "scan" })).toMatchObject({
       ok: false,

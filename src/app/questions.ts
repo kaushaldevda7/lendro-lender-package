@@ -60,6 +60,8 @@ export function lenderQuestions(review: Review, changes: Changes, result: CheckR
     out.push(`With your household included, coverage in ${latest.year} is ${x(latest.globalCoverage)}, below 1.00x.`);
   }
 
+  out.push(...review.depreciationDifferences);
+
   if (years.length < 3) out.push("A lender asks for three years of returns.");
 
   const changed = Object.keys(changes).length;

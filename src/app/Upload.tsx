@@ -25,6 +25,7 @@ const sampleUrls = import.meta.glob<string>(
     "../../tests/fixtures/returns/harbor-street-bakery-1120s-202?-form-fields.pdf",
     "../../tests/fixtures/returns/harbor-street-bakery-1120s-k1-202?-form-fields.pdf",
     "../../tests/fixtures/returns/harbor-street-owner-1040-202?-form-fields.pdf",
+    "../../tests/fixtures/returns/harbor-street-bakery-4562-2025-form-fields.pdf",
   ],
   { query: "?url", import: "default" },
 );
@@ -32,6 +33,7 @@ const sampleUrls = import.meta.glob<string>(
 function sampleName(path: string): string {
   const year = /-(20\d\d)-form-fields/.exec(path)?.[1] ?? "";
   if (path.includes("-k1-")) return `Harbor Street Bakery ${year} K-1 (made-up sample).pdf`;
+  if (path.includes("-4562-")) return `Harbor Street Bakery ${year} Form 4562 (made-up sample).pdf`;
   if (path.includes("owner-1040")) return `Owner personal return ${year} (made-up sample).pdf`;
   return `Harbor Street Bakery ${year} return (made-up sample).pdf`;
 }
@@ -239,7 +241,7 @@ export function Upload(props: {
       )}
 
       <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6675">
-        Reads Forms 1040, 1120-S, 1065 and 1120 with their schedules and K-1s. One business and one owner
+        Reads Forms 1040, 1120-S, 1065 and 1120 with their schedules and K-1s, and Form 4562. One business and one owner
         for now.
       </p>
     </main>

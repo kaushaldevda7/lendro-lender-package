@@ -2,6 +2,30 @@
 
 Newest entry first. One entry for every working session.
 
+## 7 December 2026, sixth live session: the source line on Review, and draft legal pages
+
+**Finished**
+
+- The Review step now shows the words printed on the form line a number came from, read from the user's own PDF, beside the amount: for example "14 Depreciation from Form 4562 not claimed on Form 1125-A or elsewhere on return (attach Form 4562)". The lines around it are not shown.
+- First drafts of the Terms, Privacy and Refunds pages, with open questions for the lawyer, KD and the accountant: https://claude.ai/artifact/3PRYndoPZGsxZauG2rZsAf. They are drafts only. They are not on the site, and nothing goes on lendro.ai until a lawyer has reviewed them and KD says yes. Each one describes what the product does today.
+- 190 tests pass.
+
+**Still waiting for KD**
+
+- `STRIPE_KEY` in Cloudflare, then one test purchase (steps in the fourth session's entry).
+- Read the draft pages and pass them to the lawyer.
+
+**Next**
+
+1. KD's test purchase.
+2. Phase 5 needs KD: the domain, the lawyer's review, the name check, the live Stripe key, and the yes to go live.
+3. Without KD: samples printed from real tax programs are still needed to prove the reading rules on them (KD asks accountants for these, as the plan says).
+
+**Questions for KD**
+
+- Yes or no: refunds are 30 days, no questions asked?
+- Has KD stored `STRIPE_KEY` in Cloudflare, and did the test purchase deliver the package? Yes or no.
+
 ## 7 December 2026, fifth live session: the Form 4562 cross-check
 
 **Finished**

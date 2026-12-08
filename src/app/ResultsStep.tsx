@@ -283,7 +283,7 @@ export function ResultsStep(props: {
             )}
             {!props.sampleOnly && (
               <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6675">
-                You pay on Stripe's page. Your numbers stay in this browser while you pay, and your tax returns are never sent.
+                You pay on Stripe's page. Your numbers stay in this browser while you pay, and your tax returns are never sent. Refund within 30 days, no questions asked.
               </p>
             )}
             {props.sampleOnly && (

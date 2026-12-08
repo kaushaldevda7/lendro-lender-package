@@ -2,7 +2,7 @@
  * Step 1, Upload: the user adds PDFs, they are read in the browser, and each one is named back in plain words.
  */
 
-import { useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { readFiles } from "../forms/readFile";
 import { describeFile, summaryLine, type Dropped, type FileRow } from "./describe";
 import { pagesOfFile } from "./openPdf";
@@ -119,6 +119,13 @@ export function Upload(props: {
       true,
     );
   };
+
+  // "See a sample result" on the front page opens this step with the made-up sample files already added.
+  useEffect(() => {
+    if (files.length === 0 && new URLSearchParams(window.location.search).get("sample") === "1") void fromSamples();
+    // Once, when the step opens.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const anyRead = files.some((f) => f.row.ok);
 

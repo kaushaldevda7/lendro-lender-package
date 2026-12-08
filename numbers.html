@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>How Lendro works out the numbers</title>
+    <style>
+      body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0F1B2D;background:#FFFFFF}
+      a{color:#0B6B4F}a:hover{color:#084F3A}
+      .num{font-variant-numeric:tabular-nums}
+      summary{cursor:pointer}
+    </style>
+  </head>
+  <body>
+<div style="background: #0F1B2D; color: #FFFFFF; font-size: 14px; line-height: 1.5; text-align: center; padding: 10px 16px">Preview. The free check works. The full package cannot be bought yet.</div>
+<div style="background: #FFFFFF">
+<header style="max-width: 1120px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="/" style="font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #0F1B2D; text-decoration: none">Lendro</a>
+<nav style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; font-size: 15px">
+<a href="/#how" style="color: #0F1B2D; text-decoration: none">How it works</a>
+<a href="/#package" style="color: #0F1B2D; text-decoration: none">What you get</a>
+<a href="/#pricing" style="color: #0F1B2D; text-decoration: none">Pricing</a>
+<a href="/#questions" style="color: #0F1B2D; text-decoration: none">Questions</a>
+<a href="/check" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid #0F1B2D; border-radius: 8px; color: #0F1B2D; text-decoration: none; font-weight: 600">Check my file</a>
+</nav>
+</header>
+
+
+<main style="max-width: 760px; margin: 0 auto; padding: 32px 32px 72px">
+<h1 style="margin: 0; font-size: 36px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em">How the numbers are worked out</h1>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">Every number Lendro shows comes from a line on your own tax return or from something you typed. The maths is fixed and the same for everyone. No AI model reads your return or decides anything. This page shows each step, with the made-up sample company, Harbor Street Bakery LLC, as the example.</p>
+
+<h2 style="margin: 40px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">1. Cash available for debt payments</h2>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">This is the cash the business had in a year to pay its loans. It starts from the business income on the return. Depreciation is added back, because no cash left the business for it. Interest is added back, because it is part of the loan payments the cash is measured against.</p>
+<div style="margin: 16px 0 0; padding: 16px 20px; background: #F6F7F8; border: 1px solid #E3E6EA; border-radius: 10px; font-size: 16px; line-height: 1.7" class="num">Business income <b>$184,200</b><br>+ Depreciation <b>$41,500</b><br>+ Interest <b>$22,800</b><br>= Cash available <b>$248,500</b></div>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">A C corporation pays its own income tax, so that tax is taken off. For a sole proprietor, the starting figure is the net profit on Schedule C.</p>
+
+<h2 style="margin: 40px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">2. The new loan's payments</h2>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">From the amount, the interest rate and the term you enter, Lendro works out a level monthly payment, the way a standard loan is repaid.</p>
+<div style="margin: 16px 0 0; padding: 16px 20px; background: #F6F7F8; border: 1px solid #E3E6EA; border-radius: 10px; font-size: 16px; line-height: 1.7" class="num">$1,000,000 at 9.5% over 10 years<br>= <b>$12,940</b> a month<br>= <b>$155,277</b> a year</div>
+
+<h2 style="margin: 40px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">3. Debt service coverage</h2>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">Coverage is how many times the cash available covers a year of business loan payments: the new loan, plus any business loans that stay in place. Loans the new loan pays off are left out.</p>
+<div style="margin: 16px 0 0; padding: 16px 20px; background: #F6F7F8; border: 1px solid #E3E6EA; border-radius: 10px; font-size: 16px; line-height: 1.7" class="num">$248,500 &divide; $155,277 = <b>1.60x</b></div>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">A coverage of 1.00x means the cash just pays the loans, with nothing left over.</p>
+
+<h2 style="margin: 40px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">4. Global coverage</h2>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">Lenders also look at the owner's household together with the business. The owner's wages from the business are added. Personal income tax and household living costs are taken off. Household loan payments, such as a mortgage and a car loan, are added to the payments. If you own another business, its cash and its loan payments are counted too.</p>
+<div style="margin: 16px 0 0; padding: 16px 20px; background: #F6F7F8; border: 1px solid #E3E6EA; border-radius: 10px; font-size: 16px; line-height: 1.7" class="num">Cash available <b>$248,500</b><br>+ Owner's wages <b>$96,000</b><br>&minus; Personal income tax <b>$36,500</b><br>&minus; Living costs <b>$36,000</b><br>= <b>$272,000</b><br><br>Business payments $155,277 + household payments $38,400 = <b>$193,677</b><br><br>$272,000 &divide; $193,677 = <b>1.40x</b></div>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">Living costs are a figure you type. The starting figure is $36,000 a year, and you should change it to your own.</p>
+
+<h2 style="margin: 40px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">5. The bars your coverage is set against</h2>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">Lendro shows your coverage beside the lowest coverage the SBA accepts on a 7(a) loan, and beside a target many lenders use.</p>
+<div style="margin: 16px 0 0; border: 1px solid #E3E6EA; border-radius: 10px; overflow: hidden; font-size: 16px; line-height: 1.5">
+<div style="display: flex; gap: 16px; padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><span class="num" style="flex: 0 0 56px; font-weight: 700">1.15x</span><span>SBA's lowest business coverage on a standard 7(a) loan.</span></div>
+<div style="display: flex; gap: 16px; padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><span class="num" style="flex: 0 0 56px; font-weight: 700">1.10x</span><span>SBA's lowest business coverage on a 7(a) Small loan, which is a loan of $350,000 or less.</span></div>
+<div style="display: flex; gap: 16px; padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><span class="num" style="flex: 0 0 56px; font-weight: 700">1.00x</span><span>SBA's lowest coverage with the owners and their other businesses included.</span></div>
+<div style="display: flex; gap: 16px; padding: 12px 20px"><span class="num" style="flex: 0 0 56px; font-weight: 700">1.25x</span><span>A target many lenders ask for under their own policy. It is not an SBA rule.</span></div>
+</div>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">The SBA figures come from SBA SOP 50 10 8.1, effective 1 October 2026. They were last checked against it on 6 December 2026. They are the rules for an existing business. Buying a business has separate, stricter rules that Lendro does not cover yet.</p>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">A lender may set a higher bar than these, and looks at much more than coverage. Meeting a bar is not an approval.</p>
+
+<h2 style="margin: 40px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">6. The largest loan your cash flow supports</h2>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">Lendro takes the newest year's cash available, divides it by the bar, and takes off the business loan payments that stay in place. What is left is the most the new loan could cost in a year. It then finds the loan with that payment at your rate and term, and rounds it down to the nearest $10,000.</p>
+<div style="margin: 16px 0 0; padding: 16px 20px; background: #F6F7F8; border: 1px solid #E3E6EA; border-radius: 10px; font-size: 16px; line-height: 1.7" class="num">$248,500 &divide; 1.25 = $198,800 a year for the new loan<br>At 9.5% over 10 years, that pays for <b>$1,280,000</b></div>
+
+<h2 style="margin: 40px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">7. Debt to worth</h2>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">From the balance sheet on the business return: what the business owes, divided by what is left when that is taken from what it owns.</p>
+<div style="margin: 16px 0 0; padding: 16px 20px; background: #F6F7F8; border: 1px solid #E3E6EA; border-radius: 10px; font-size: 16px; line-height: 1.7" class="num">Owes $298,700 &divide; (Owns $612,400 &minus; Owes $298,700) = <b>0.95x</b></div>
+
+<h2 style="margin: 40px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">What Lendro never does</h2>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">It never fills in a number it could not read. A line that is empty or unclear is shown as missing, and you are asked to type it. A number you type or change is marked as yours in the package. Three years are shown side by side, and the newest year is the one the largest loan is based on.</p>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">Lendro prepares documents. It does not give lending or financial advice, and it cannot tell you whether a lender will approve your loan.</p>
+
+<p style="margin: 40px 0 0"><a href="/check" style="display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; background: #0B6B4F; border-radius: 8px; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 17px">Check my file, free</a></p>
+</main>
+<footer style="border-top: 1px solid #E3E6EA">
+<div style="max-width: 1120px; margin: 0 auto; padding: 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 14px; color: #46515F">
+<span>Lendro prepares documents. It does not give lending or financial advice.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 12px 24px"><a href="/numbers" style="color: #46515F">How the numbers are worked out</a><a href="/#how" style="color: #46515F">Custom solutions</a><a href="/#how" style="color: #46515F">Privacy</a><a href="/#how" style="color: #46515F">Terms</a><a href="mailto:hello@lendro.ai" style="color: #46515F">hello@lendro.ai</a></span>
+</div>
+</footer>
+</div>
+  </body>
+</html>

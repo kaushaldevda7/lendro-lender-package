@@ -60,3 +60,7 @@ Every page is put back to the form's real size before a rule reads it (`atFormSi
 ## Refunds
 
 `POST /refund?id=<checkout session id>` in `worker/index.js`, rules in `worker/pay.js`. Only from Lendro's own page (the Origin header must match). The session must be Lendro's payment link, paid, at most 30 days old and not refunded. The refund is made against the session's own payment with no amount, so it is always the whole payment, and with an idempotency key made from the session id, so it happens once. `/paid` answers "refunded" afterwards and the package locks. The key in `STRIPE_KEY` needs Checkout Sessions: Read, PaymentIntents: Read, Charges: Read and Refunds: Write.
+
+## Site pages
+
+`index.html` (front page), `check.html` (the tool, at `/check`) and `numbers.html` (how the numbers are worked out, at `/numbers`). The two pages that do not open a tax return are plain HTML with no script. The figures on `numbers.html` are tied to the engine by `src/engine/numbersPage.test.ts`.

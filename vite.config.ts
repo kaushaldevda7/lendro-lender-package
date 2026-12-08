@@ -8,7 +8,7 @@ export default defineConfig({
     sourcemap: false,
     rollupOptions: {
       // Two pages: the front page, and the check itself.
-      input: { index: "index.html", check: "check.html" },
+      input: { index: "index.html", check: "check.html", numbers: "numbers.html" },
     },
   },
   test: {

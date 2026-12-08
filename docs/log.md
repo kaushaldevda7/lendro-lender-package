@@ -2,6 +2,26 @@
 
 Newest entry first. One entry for every working session.
 
+## 8 December 2026, twelfth live session: the page "How the numbers are worked out"
+
+**Finished**
+
+- New page at `/numbers`, linked from the footer: each step of the maths in plain words with the made-up sample company as the worked example (cash available, the loan payment, coverage, global coverage, the SBA bars and the bank target with their source and the date checked, the largest loan, debt to worth, and what Lendro never does). It loads no script at all.
+- A test works out every figure on the page with the engine and reads the bars from `thresholds.ts`, so the page cannot drift from the maths (`src/engine/numbersPage.test.ts`). It also checks the page makes none of the claims the site must not make.
+- Dead links on the front page fixed: "Start with the free check" and "Check my file" go to the check; "See a sample result" opens the check with the sample files already added (`/check?sample=1`).
+- Test added: returns typed by hand give the same package as the sample files (1.60x, 1.40x), and the PDF and Excel are made.
+- Still placeholders, on purpose: Privacy and Terms (the lawyer reads the drafts first) and Custom solutions.
+- 270 tests pass. Checked in a browser at phone size.
+
+**Still waiting for KD**
+
+- `STRIPE_KEY` in Cloudflare with four permissions (ninth session's entry), then one test purchase and one test refund.
+- The legal drafts to the lawyer. Sample returns printed from real tax programs, from accountants.
+
+**Question for KD**
+
+- Yes or no: should "Custom solutions" in the footer go to an email to hello@lendro.ai for now?
+
 ## 8 December 2026, eleventh live session: type the numbers yourself
 
 The plan says: "A scan is named as unreadable and its numbers are typed in." Until now an owner with only a scan or a paper copy could not get past the Upload step.

@@ -26,8 +26,8 @@ export type ReadFile =
   | { kind: "4562"; f4562: F4562[] }
   /** A scan or photo: there is no text in the file to read. */
   | { kind: "scan" }
-  /** Text can be read, but it is not one of the supported returns. */
-  | { kind: "other" };
+  /** Text can be read, but it is not one of the supported returns. "state" is set when it looks like a state return. */
+  | { kind: "other"; state?: true };
 
 /** A page of a real return carries hundreds of printed characters. A scan carries none, or a stray few. */
 function isScan(pages: readonly PageContent[]): boolean {
@@ -35,15 +35,25 @@ function isScan(pages: readonly PageContent[]): boolean {
   return pages.length === 0 || characters < 40 * pages.length;
 }
 
-export function readFile(pages: readonly PageContent[]): ReadFile {
-  if (isScan(pages)) return { kind: "scan" };
+/**
+ * True for a page of a state return. A state form names the federal form it takes its amounts from ("federal
+ * Form 1120-S, line 22"), and a federal form never calls itself federal. A state return repeats the federal line
+ * names with its own amounts, so nothing is read from such a page.
+ */
+export function isStatePage(page: PageContent): boolean {
+  return /\bfederal\s+(forms?|schedules?|returns?)\b/i.test(page.texts.map((t) => t.text).join(" "));
+}
+
+export function readFile(all: readonly PageContent[]): ReadFile {
+  if (isScan(all)) return { kind: "scan" };
+  const pages = all.filter((page) => !isStatePage(page));
   const f4562 = readF4562s(pages);
   if (isF1120SFile(pages)) return { kind: "1120-S", result: readF1120SReturn(pages), f4562 };
   if (isF1120File(pages)) return { kind: "1120", result: readF1120Return(pages), f4562 };
   if (isF1065File(pages)) return { kind: "1065", result: readF1065Return(pages), f4562 };
   if (isF1040File(pages)) return { kind: "1040", result: readF1040Return(pages), f4562 };
   if (f4562.length > 0) return { kind: "4562", f4562 };
-  return { kind: "other" };
+  return pages.length < all.length ? { kind: "other", state: true } : { kind: "other" };
 }
 
 /**
@@ -52,6 +62,7 @@ export function readFile(pages: readonly PageContent[]): ReadFile {
  */
 function startsAReturn(page: PageContent): boolean {
   const anyLine = (lines: object) => Object.keys(lines).length > 0;
+  if (isStatePage(page)) return false;
   if (isF1120SPage1(page)) return anyLine(readF1120SPage1(page).lines);
   if (isF1120Page1(page)) return anyLine(readF1120Page1(page).lines);
   if (isF1065Page1(page)) return anyLine(readF1065Page1(page).lines);

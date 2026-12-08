@@ -60,8 +60,11 @@ export function isF1120File(pages: readonly PageContent[]): boolean {
 }
 
 export function readF1120Return(pages: readonly PageContent[]): F1120Return {
-  const first = pages.find(isF1120Page1);
-  const balance = pages.find(isScheduleL);
+  const firstAt = pages.findIndex(isF1120Page1);
+  const first = pages[firstAt];
+  // The balance sheet follows page 1 of its return. One printed before it belongs to something else, such as a
+  // state return saved in the same file.
+  const balance = pages.find((page, at) => at > firstAt && isScheduleL(page));
   const page1 = first ? readF1120Page1(first) : null;
   const scheduleL = balance ? readScheduleL(balance) : null;
 

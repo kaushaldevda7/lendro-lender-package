@@ -2,6 +2,40 @@
 
 Newest entry first. One entry for every working session.
 
+## 8 December 2026, scheduled weekday session: three reading traps that had no test
+
+The plan lists six known reading traps, each to have a test. Three had none: a PDF with a password, a state return saved in the same PDF, and a balance sheet split across pages. There were no open issues, and everything else open in Phases 4 and 5 waits for KD.
+
+**Finished**
+
+- A PDF with a password. Before, the Upload step said "not a PDF, or it has a password". Now a file that needs a password to open gets its own row: "This file has a password", with what to do (open it, print it to a new PDF, add that copy). Lendro never asks for the password. A file that is only locked against editing, which is how many tax programs and client portals save a return, opens as before and reads exactly like the copy with no lock.
+- A state return in the same PDF. Found by testing with a made-up state return written as the worst case: it was read as a federal Form 1120-S, with the state's amounts, and in a three-year file it was taken for a fourth return. No real state return has been tried, so this was a risk found, not a report from a user.
+- Fix, in two parts. A page that names the federal form it takes amounts from ("federal Form 1120-S, line 22") is a state page and nothing is read from it (`isStatePage` in `src/forms/readFile.ts`). No page of any IRS form on file, 2023 to 2026, says that. And the balance sheet is taken only from a page after page 1 of its return, so a state balance sheet printed before the federal return is not used.
+- A state return on its own gets the row "This looks like a state return", with the federal forms to add.
+- A balance sheet split across two pages. Tested, no change needed: the lines on the second page are asked for, none is counted as zero, and no total is given. Reading them from the second page is left until a real sample shows how a tax program prints it.
+- Checked in a browser at phone size: the four rows read as written above, and the page made no request to any outside address.
+- 245 tests pass. No new dependency.
+
+**Limit**
+
+- The state rule rests on wording. A state page that repeats the federal line names and never names a federal form would not be caught by it. Real state returns printed from tax programs are the proof, with the other samples KD asks accountants for.
+
+**Still waiting for KD**
+
+- `STRIPE_KEY` in Cloudflare, then one test purchase (steps in the fourth session's entry of 7 December).
+- Read the draft pages and pass them to the lawyer.
+
+**Next**
+
+1. KD's test purchase.
+2. Phase 5 needs KD: the domain, the lawyer's review, the name check, the live Stripe key, and the yes to go live.
+3. Samples printed from real tax programs, now with a state return among them if an accountant can print one.
+
+**Questions for KD**
+
+- Yes or no: refunds are 30 days, no questions asked?
+- Has KD stored `STRIPE_KEY` in Cloudflare, and did the test purchase deliver the package? Yes or no.
+
 ## 7 December 2026, eighth live session: several returns saved as one PDF
 
 **Finished**

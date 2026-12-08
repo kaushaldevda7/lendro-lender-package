@@ -27,8 +27,11 @@ export function isF1065File(pages: readonly PageContent[]): boolean {
 }
 
 export function readF1065Return(pages: readonly PageContent[]): F1065Return {
-  const first = pages.find(isF1065Page1);
-  const balance = pages.find(isF1065ScheduleL);
+  const firstAt = pages.findIndex(isF1065Page1);
+  const first = pages[firstAt];
+  // The balance sheet follows page 1 of its return. One printed before it belongs to something else, such as a
+  // state return saved in the same file.
+  const balance = pages.find((page, at) => at > firstAt && isF1065ScheduleL(page));
   const page1 = first ? readF1065Page1(first) : null;
   const scheduleL = balance ? readF1065ScheduleL(balance) : null;
   const k1s = pages.filter(isF1065K1).map(readF1065K1);

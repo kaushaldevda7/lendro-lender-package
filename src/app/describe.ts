@@ -24,7 +24,7 @@ export interface PageRange {
 }
 
 /** What the page hands over for one dropped file: either what was read, or that the file could not be opened. */
-export type Dropped = ReadFile | { kind: "unopenable" };
+export type Dropped = ReadFile | { kind: "unopenable"; password?: true };
 
 function taxYearOf(read: ReadFile): number | null {
   switch (read.kind) {
@@ -89,13 +89,29 @@ function describeWhole(fileName: string, pageCount: number, dropped: Dropped): F
         signal: { form: "other", year: null },
       };
     case "unopenable":
+      if (dropped.password) {
+        return {
+          ok: false,
+          title: "This file has a password",
+          detail: `${fileName} is locked. Open it with its password, print it to a new PDF, and add that copy.`,
+          signal: { form: "other", year: null },
+        };
+      }
       return {
         ok: false,
         title: "This file can't be opened",
-        detail: `${fileName} is not a PDF, or it has a password.`,
+        detail: `${fileName} is not a PDF, or it is damaged.`,
         signal: { form: "other", year: null },
       };
     case "other":
+      if (dropped.state) {
+        return {
+          ok: false,
+          title: "This looks like a state return",
+          detail: `${fileName} is not a federal return. Add Form 1040, 1120-S, 1065 or 1120.`,
+          signal: { form: "other", year: null },
+        };
+      }
       return {
         ok: false,
         title: "This isn't a return Lendro reads",

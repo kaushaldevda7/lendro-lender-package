@@ -40,3 +40,11 @@ export async function readPage(page: PdfJsPage): Promise<PageContent> {
 
   return atFormSize({ pageNumber: page.pageNumber, fields, texts });
 }
+
+/**
+ * True when pdf.js refused a file because it needs a password to open. A file that is only locked against
+ * editing opens without one and is read like any other.
+ */
+export function needsPassword(error: unknown): boolean {
+  return typeof error === "object" && error !== null && (error as { name?: unknown }).name === "PasswordException";
+}

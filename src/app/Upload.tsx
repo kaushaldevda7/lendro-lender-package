@@ -40,12 +40,17 @@ function sampleName(path: string): string {
 
 let nextId = 1;
 
+function unopened(name: string, password: boolean): { dropped: Dropped; row: FileRow } {
+  const dropped: Dropped = password ? { kind: "unopenable", password: true } : { kind: "unopenable" };
+  return { dropped, row: describeFile(name, 0, dropped) };
+}
+
 /** One file can hold several returns, for example three years saved as one PDF. Each one gets its own row. */
 async function load(name: string, blob: Blob, sample: boolean): Promise<LoadedFile[]> {
   const pages = await pagesOfFile(blob);
   const parts: Array<{ dropped: Dropped; row: FileRow }> =
-    pages === null
-      ? [{ dropped: { kind: "unopenable" }, row: describeFile(name, 0, { kind: "unopenable" }) }]
+    pages === null || pages === "password"
+      ? [unopened(name, pages === "password")]
       : readFiles(pages).map((part, index, all) => ({
           dropped: part.read,
           row: describeFile(name, pages.length, part.read, all.length > 1 ? { firstPage: part.firstPage, lastPage: part.lastPage, later: index > 0 } : undefined),

@@ -51,7 +51,7 @@ describe("what the Upload step says about a file", () => {
     expect(describeFile("old return.pdf", 12, { kind: "scan" })).toMatchObject({
       ok: false,
       title: "This file can't be read",
-      detail: "old return.pdf looks like a scan or a photo.",
+      detail: "old return.pdf looks like a scan or a photo. You can type its numbers yourself, below.",
     });
     expect(describeFile("notes.docx", 0, { kind: "unopenable" }).title).toBe("This file can't be opened");
     expect(describeFile("w2.pdf", 1, { kind: "other" }).detail).toBe("w2.pdf is not Form 1040, 1120-S, 1065 or 1120.");

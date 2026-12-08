@@ -46,6 +46,8 @@ export interface Row {
   required: boolean;
   /** True when an empty box on the return means "none", so it counts as zero. */
   emptyMeansNone: boolean;
+  /** The words printed on the form beside this number, for an owner who has to type it. */
+  look?: string;
   cells: Record<number, Cell>;
 }
 
@@ -86,51 +88,53 @@ interface RowSpec {
   from: string;
   required: boolean;
   emptyMeansNone?: boolean;
+  /** The words printed on the form beside this number, and its line on the 2025 form, for an owner who types it. */
+  look?: string;
 }
 
 const SPECS: Record<BusinessKind, RowSpec[]> = {
   "S corporation": [
-    { id: "grossReceipts", group: "Business income", label: "Gross receipts", from: "Form 1120-S", required: false },
-    { id: "officerCompensation", group: "Business income", label: "Officer compensation", from: "Form 1120-S", required: true },
-    { id: "interest", group: "Business income", label: "Interest expense", from: "Form 1120-S", required: true },
-    { id: "depreciation", group: "Business income", label: "Depreciation", from: "Form 1120-S", required: true },
-    { id: "businessIncome", group: "Business income", label: "Ordinary business income", from: "Form 1120-S", required: true },
-    { id: "totalAssets", group: "Balance sheet", label: "Total assets", from: "Schedule L", required: false },
+    { id: "grossReceipts", group: "Business income", label: "Gross receipts", from: "Form 1120-S", required: false, look: `"Gross receipts or sales" (line 1a on the 2025 form)` },
+    { id: "officerCompensation", group: "Business income", label: "Officer compensation", from: "Form 1120-S", required: true, look: `"Compensation of officers" (line 7 on the 2025 form)` },
+    { id: "interest", group: "Business income", label: "Interest expense", from: "Form 1120-S", required: true, look: `"Interest" (line 13 on the 2025 form)` },
+    { id: "depreciation", group: "Business income", label: "Depreciation", from: "Form 1120-S", required: true, look: `"Depreciation from Form 4562" (line 14 on the 2025 form)` },
+    { id: "businessIncome", group: "Business income", label: "Ordinary business income", from: "Form 1120-S", required: true, look: `"Ordinary business income (loss)" (line 22 on the 2025 form)` },
+    { id: "totalAssets", group: "Balance sheet", label: "Total assets", from: "Schedule L", required: false, look: `"Total assets", end of tax year` },
     { id: "totalLiabilities", group: "Balance sheet", label: "Total liabilities", from: "Schedule L, liability lines added up", required: false },
-    { id: "wages", group: "Owner", label: "Wages", from: "Form 1040", required: false },
-    { id: "personalTax", group: "Owner", label: "Personal income tax", from: "Form 1040", required: true },
+    { id: "wages", group: "Owner", label: "Wages", from: "Form 1040", required: false, look: `"Add lines 1a through 1h" (line 1z on the 2025 form)` },
+    { id: "personalTax", group: "Owner", label: "Personal income tax", from: "Form 1040", required: true, look: `"This is your total tax" (line 24 on the 2025 form)` },
   ],
   "C corporation": [
-    { id: "grossReceipts", group: "Business income", label: "Gross receipts", from: "Form 1120", required: false },
-    { id: "officerCompensation", group: "Business income", label: "Officer compensation", from: "Form 1120", required: true },
-    { id: "interest", group: "Business income", label: "Interest expense", from: "Form 1120", required: true },
-    { id: "depreciation", group: "Business income", label: "Depreciation", from: "Form 1120", required: true },
-    { id: "businessIncome", group: "Business income", label: "Taxable income before loss deduction", from: "Form 1120", required: true },
-    { id: "corporateTax", group: "Business income", label: "The corporation's income tax", from: "Form 1120", required: true },
-    { id: "totalAssets", group: "Balance sheet", label: "Total assets", from: "Schedule L", required: false },
+    { id: "grossReceipts", group: "Business income", label: "Gross receipts", from: "Form 1120", required: false, look: `"Gross receipts or sales" (line 1a on the 2025 form)` },
+    { id: "officerCompensation", group: "Business income", label: "Officer compensation", from: "Form 1120", required: true, look: `"Compensation of officers" (line 12 on the 2025 form)` },
+    { id: "interest", group: "Business income", label: "Interest expense", from: "Form 1120", required: true, look: `"Interest" (line 18 on the 2025 form)` },
+    { id: "depreciation", group: "Business income", label: "Depreciation", from: "Form 1120", required: true, look: `"Depreciation from Form 4562" (line 20 on the 2025 form)` },
+    { id: "businessIncome", group: "Business income", label: "Taxable income before loss deduction", from: "Form 1120", required: true, look: `"Taxable income before net operating loss deduction and special deductions" (line 28 on the 2025 form)` },
+    { id: "corporateTax", group: "Business income", label: "The corporation's income tax", from: "Form 1120", required: true, look: `"Total tax" (line 31 on the 2025 form)` },
+    { id: "totalAssets", group: "Balance sheet", label: "Total assets", from: "Schedule L", required: false, look: `"Total assets", end of tax year` },
     { id: "totalLiabilities", group: "Balance sheet", label: "Total liabilities", from: "Schedule L, liability lines added up", required: false },
-    { id: "wages", group: "Owner", label: "Wages", from: "Form 1040", required: false },
-    { id: "personalTax", group: "Owner", label: "Personal income tax", from: "Form 1040", required: true },
+    { id: "wages", group: "Owner", label: "Wages", from: "Form 1040", required: false, look: `"Add lines 1a through 1h" (line 1z on the 2025 form)` },
+    { id: "personalTax", group: "Owner", label: "Personal income tax", from: "Form 1040", required: true, look: `"This is your total tax" (line 24 on the 2025 form)` },
   ],
   partnership: [
-    { id: "grossReceipts", group: "Business income", label: "Gross receipts", from: "Form 1065", required: false },
-    { id: "officerCompensation", group: "Business income", label: "Guaranteed payments to partners", from: "Form 1065", required: false, emptyMeansNone: true },
-    { id: "interest", group: "Business income", label: "Interest expense", from: "Form 1065", required: true },
-    { id: "depreciation", group: "Business income", label: "Depreciation", from: "Form 1065", required: true },
-    { id: "businessIncome", group: "Business income", label: "Ordinary business income", from: "Form 1065", required: true },
-    { id: "totalAssets", group: "Balance sheet", label: "Total assets", from: "Schedule L", required: false },
+    { id: "grossReceipts", group: "Business income", label: "Gross receipts", from: "Form 1065", required: false, look: `"Gross receipts or sales" (line 1a on the 2025 form)` },
+    { id: "officerCompensation", group: "Business income", label: "Guaranteed payments to partners", from: "Form 1065", required: false, emptyMeansNone: true, look: `"Guaranteed payments to partners" (line 10 on the 2025 form)` },
+    { id: "interest", group: "Business income", label: "Interest expense", from: "Form 1065", required: true, look: `"Interest" (line 15 on the 2025 form)` },
+    { id: "depreciation", group: "Business income", label: "Depreciation", from: "Form 1065", required: true, look: `"Depreciation", after the part reported elsewhere is taken off (line 16c on the 2025 form)` },
+    { id: "businessIncome", group: "Business income", label: "Ordinary business income", from: "Form 1065", required: true, look: `"Ordinary business income (loss)" (line 23 on the 2025 form)` },
+    { id: "totalAssets", group: "Balance sheet", label: "Total assets", from: "Schedule L", required: false, look: `"Total assets", end of tax year` },
     { id: "totalLiabilities", group: "Balance sheet", label: "Total liabilities", from: "Schedule L, liability lines added up", required: false },
-    { id: "wages", group: "Owner", label: "Wages", from: "Form 1040", required: false },
-    { id: "personalTax", group: "Owner", label: "Personal income tax", from: "Form 1040", required: true },
+    { id: "wages", group: "Owner", label: "Wages", from: "Form 1040", required: false, look: `"Add lines 1a through 1h" (line 1z on the 2025 form)` },
+    { id: "personalTax", group: "Owner", label: "Personal income tax", from: "Form 1040", required: true, look: `"This is your total tax" (line 24 on the 2025 form)` },
   ],
   "sole proprietor": [
-    { id: "grossReceipts", group: "Business income", label: "Gross receipts", from: "Schedule C", required: false },
-    { id: "mortgageInterest", group: "Business income", label: "Mortgage interest", from: "Schedule C", required: false, emptyMeansNone: true },
-    { id: "otherInterest", group: "Business income", label: "Other interest", from: "Schedule C", required: false, emptyMeansNone: true },
-    { id: "depreciation", group: "Business income", label: "Depreciation", from: "Schedule C", required: false, emptyMeansNone: true },
-    { id: "businessIncome", group: "Business income", label: "Net profit", from: "Schedule C", required: true },
-    { id: "wages", group: "Owner", label: "Household wages", from: "Form 1040", required: true },
-    { id: "personalTax", group: "Owner", label: "Personal income tax", from: "Form 1040", required: true },
+    { id: "grossReceipts", group: "Business income", label: "Gross receipts", from: "Schedule C", required: false, look: `"Gross receipts or sales" (line 1 on the 2025 form)` },
+    { id: "mortgageInterest", group: "Business income", label: "Mortgage interest", from: "Schedule C", required: false, emptyMeansNone: true, look: `"Mortgage (paid to banks, etc.)" (line 16a on the 2025 form)` },
+    { id: "otherInterest", group: "Business income", label: "Other interest", from: "Schedule C", required: false, emptyMeansNone: true, look: `"Other" interest (line 16b on the 2025 form)` },
+    { id: "depreciation", group: "Business income", label: "Depreciation", from: "Schedule C", required: false, emptyMeansNone: true, look: `"Depreciation and section 179 expense deduction" (line 13 on the 2025 form)` },
+    { id: "businessIncome", group: "Business income", label: "Net profit", from: "Schedule C", required: true, look: `"Net profit or (loss)" (line 31 on the 2025 form)` },
+    { id: "wages", group: "Owner", label: "Household wages", from: "Form 1040", required: true, look: `"Add lines 1a through 1h" (line 1z on the 2025 form)` },
+    { id: "personalTax", group: "Owner", label: "Personal income tax", from: "Form 1040", required: true, look: `"This is your total tax" (line 24 on the 2025 form)` },
   ],
 };
 

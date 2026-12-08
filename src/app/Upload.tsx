@@ -7,6 +7,7 @@ import { readFiles } from "../forms/readFile";
 import { describeFile, summaryLine, type Dropped, type FileRow } from "./describe";
 import { pagesOfFile } from "./openPdf";
 import { send } from "./signal";
+import { TYPED_KINDS, typedReturn, typedRow, yearsToOffer, type TypedKind } from "./typed";
 
 export interface LoadedFile {
   id: number;
@@ -85,6 +86,15 @@ export function Upload(props: {
   const picker = useRef<HTMLInputElement>(null);
   const savedPicker = useRef<HTMLInputElement>(null);
   const [savedProblem, setSavedProblem] = useState(false);
+  const [typing, setTyping] = useState(false);
+  const [typedKind, setTypedKind] = useState<TypedKind>("1120-S");
+  const offered = yearsToOffer(new Date());
+  const [typedYears, setTypedYears] = useState<number[]>(offered);
+  const addTyped = () => {
+    const years = [...typedYears].sort((a, b) => b - a);
+    setFiles((current) => [...current, ...years.map((year) => ({ id: nextId++, sample: false, row: typedRow(typedKind, year), dropped: typedReturn(typedKind, year) }))]);
+    setTyping(false);
+  };
 
   async function add(list: Array<{ name: string; blob: Blob | Promise<Blob> }>, sample = false) {
     if (list.length === 0) return;
@@ -226,6 +236,55 @@ export function Upload(props: {
             </button>
           </div>
         </>
+      )}
+
+      {!typing ? (
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; color: #46515F">
+          <span>Only a paper copy or a scan?</span>
+          <button type="button" onClick={() => setTyping(true)} style={LINK_BUTTON}>
+            Type the numbers yourself
+          </button>
+        </div>
+      ) : (
+        <div style="background: #FFFFFF; border: 1px solid #DDE1E6; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
+          <div style="font-size: 18px; font-weight: 600">Type the numbers yourself</div>
+          <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #46515F">
+            On the next step you type about eight numbers for each year. Each one names the line of your return it comes from.
+          </p>
+          <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 4px">
+            <legend style="padding: 0; margin-bottom: 4px; font-size: 15px; font-weight: 600">What kind of business?</legend>
+            {TYPED_KINDS.map((choice) => (
+              <label key={choice.kind} style="display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; cursor: pointer">
+                <input type="radio" name="typed-kind" checked={typedKind === choice.kind} onChange={() => setTypedKind(choice.kind)} style="width: 20px; height: 20px; accent-color: #0B6B4F" />
+                {choice.label}
+              </label>
+            ))}
+          </fieldset>
+          <fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 4px">
+            <legend style="padding: 0; margin-bottom: 4px; font-size: 15px; font-weight: 600">Which tax years do you have?</legend>
+            <div style="display: flex; flex-wrap: wrap; gap: 4px 24px">
+              {offered.map((year) => (
+                <label key={year} style="display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 16px; cursor: pointer">
+                  <input
+                    type="checkbox"
+                    checked={typedYears.includes(year)}
+                    onChange={() => setTypedYears((current) => (current.includes(year) ? current.filter((y) => y !== year) : [...current, year]))}
+                    style="width: 20px; height: 20px; accent-color: #0B6B4F"
+                  />
+                  <span class="num">{year}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px">
+            <button type="button" disabled={typedYears.length === 0} onClick={addTyped} style={typedYears.length === 0 ? `${PRIMARY}; background: #9AA3AE; cursor: default` : PRIMARY}>
+              Add
+            </button>
+            <button type="button" onClick={() => setTyping(false)} style={LINK_BUTTON}>
+              Cancel
+            </button>
+          </div>
+        </div>
       )}
 
       <input

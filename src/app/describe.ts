@@ -85,7 +85,7 @@ function describeWhole(fileName: string, pageCount: number, dropped: Dropped): F
       return {
         ok: false,
         title: "This file can't be read",
-        detail: `${fileName} looks like a scan or a photo.`,
+        detail: `${fileName} looks like a scan or a photo. You can type its numbers yourself, below.`,
         signal: { form: "other", year: null },
       };
     case "unopenable":
@@ -124,6 +124,7 @@ function describeWhole(fileName: string, pageCount: number, dropped: Dropped): F
 /** The line under the list, such as "3 files read on this computer. Nothing was uploaded." */
 export function summaryLine(rows: readonly FileRow[]): string {
   const read = rows.filter((r) => r.ok && !r.sameFile).length;
+  if (read === 0) return "Nothing was uploaded.";
   const files = read === 1 ? "1 file" : `${read} files`;
   return `${files} read on this computer. Nothing was uploaded.`;
 }

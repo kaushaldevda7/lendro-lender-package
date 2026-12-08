@@ -2,6 +2,27 @@
 
 Newest entry first. One entry for every working session.
 
+## 8 December 2026, eleventh live session: type the numbers yourself
+
+The plan says: "A scan is named as unreadable and its numbers are typed in." Until now an owner with only a scan or a paper copy could not get past the Upload step.
+
+**Finished**
+
+- "Only a paper copy or a scan? Type the numbers yourself" on the Upload step. The owner picks the kind of business and the tax years, and each year is added as a return with no file (`src/app/typed.ts`). It has the same shape as a return read with nothing found, so Review, Loan, Results, the package and "Save this check" need no change.
+- Review now says where to look for a number that was not read: the words printed on the form and the line on the 2025 form, for example Form 1120-S, "Compensation of officers" (line 7 on the 2025 form). This also helps when a file was read but one line was not.
+- The message for a scan now points to typing.
+- Walked through in a browser at phone size: one typed year, five numbers, on to the Loan step.
+- 266 tests pass.
+
+**Limit**
+
+- A typed return has no balance sheet and no K-1, so those cross-checks do not run for it. Total assets and wages can still be typed on Review.
+
+**Still waiting for KD**
+
+- `STRIPE_KEY` in Cloudflare with four permissions (ninth session's entry), then one test purchase and one test refund.
+- The legal drafts to the lawyer. Sample returns printed from real tax programs, from accountants.
+
 ## 8 December 2026, tenth live session: the refund wording, and amounts printed with a dot
 
 **Finished**

@@ -120,7 +120,7 @@ export function ReviewStep(props: {
         </div>
 
         <aside style={`flex: 1 1 320px; min-width: 0; ${CARD}; padding: 24px; display: flex; flex-direction: column; gap: 16px`}>
-          <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #46515F">Where we found it</div>
+          <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #46515F">{cell && cell.amount !== null ? "Where we found it" : "Type this number"}</div>
           <h2 style="margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em">
             {row.label}, {sel.year}
           </h2>
@@ -134,10 +134,18 @@ export function ReviewStep(props: {
             </div>
           ) : (
             <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #5C4300; font-weight: 600">
-              {row.emptyMeansNone ? "This box was empty on the return, so it counts as none." : "This number was not found in the files you added. Type it in below."}
+              {row.emptyMeansNone ? "This box was empty on the return, so it counts as none." : "This number was not read from a file. Type it in below."}
             </p>
           )}
-          <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6675">The line as printed in your own PDF, read on this computer.</p>
+          {cell && cell.amount !== null ? (
+            <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6675">The line as printed in your own PDF, read on this computer.</p>
+          ) : (
+            row.look && (
+              <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #46515F">
+                Where to look: {row.from}, {row.look}.
+              </p>
+            )
+          )}
           <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">
             Amount for {sel.year}
             <input class="num" type="text" inputMode="decimal" value={boxText} onInput={(event) => type(event.currentTarget.value)} style={`${INPUT}; font-weight: 600; font-size: 17px`} />
@@ -145,7 +153,7 @@ export function ReviewStep(props: {
           {typedValue === undefined ? (
             <span style="font-size: 13px; line-height: 1.5; color: #8A1C1C; font-weight: 600">That is not a number. Use digits, such as 41,500.</span>
           ) : (
-            <span style="font-size: 13px; line-height: 1.5; color: #5B6675">Wrong? Type the right number. The package will show it as changed by you.</span>
+            <span style="font-size: 13px; line-height: 1.5; color: #5B6675">{cell && cell.amount !== null ? "Wrong? Type the right number. The package will show it as changed by you." : "The package will show it as typed by you."}</span>
           )}
         </aside>
       </div>

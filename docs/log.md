@@ -33,7 +33,7 @@ The plan lists six known reading traps, each to have a test. Three had none: a P
 
 **Questions for KD**
 
-- Yes or no: refunds are 30 days, no questions asked?
+- The refunds question is answered: the plan records KD's yes on 8 December to refunds within 30 days, no questions asked. The lawyer still reviews the wording.
 - Has KD stored `STRIPE_KEY` in Cloudflare, and did the test purchase deliver the package? Yes or no.
 
 ## 7 December 2026, eighth live session: several returns saved as one PDF

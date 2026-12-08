@@ -3,7 +3,7 @@
  * This is the only file that knows about pdf.js. It works the same in the browser and in tests.
  */
 
-import type { PageContent, PageField, PageText } from "./page";
+import { atFormSize, type PageContent, type PageField, type PageText } from "./page";
 
 /** The few parts of a pdf.js page this reader uses. */
 export interface PdfJsPage {
@@ -32,11 +32,11 @@ export async function readPage(page: PdfJsPage): Promise<PageContent> {
   const content = await page.getTextContent();
   const texts: PageText[] = [];
   for (const raw of content.items) {
-    const item = raw as { str?: unknown; transform?: unknown };
+    const item = raw as { str?: unknown; transform?: unknown; width?: unknown };
     if (typeof item.str !== "string" || !Array.isArray(item.transform)) continue;
     const [, , , , x, y] = item.transform as number[];
-    texts.push({ text: item.str, x: x ?? 0, y: y ?? 0 });
+    texts.push({ text: item.str, x: x ?? 0, y: y ?? 0, width: typeof item.width === "number" ? item.width : 0 });
   }
 
-  return { pageNumber: page.pageNumber, fields, texts };
+  return atFormSize({ pageNumber: page.pageNumber, fields, texts });
 }

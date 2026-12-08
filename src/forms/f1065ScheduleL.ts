@@ -31,7 +31,7 @@ const LIABILITY_ROWS = (Object.keys(ROWS) as F1065ScheduleLRow[]).filter((name) 
 
 export interface F1065ScheduleL {
   rows: Partial<Record<F1065ScheduleLRow, YearEnds>>;
-  /** The liability lines added together. Null when none of them holds an amount. */
+  /** The liability lines added together. Null when none of them holds an amount, or when any of them could not be read. */
   totalLiabilities: YearEnds;
   /** Rows that could not be found or read, so the user is asked to type them. */
   missing: F1065ScheduleLRow[];
@@ -85,6 +85,8 @@ export function readF1065ScheduleL(page: PageContent): F1065ScheduleL {
   }
 
   const total = (pick: (row: YearEnds) => number | null): number | null => {
+    // A total with a line left out would look like a real figure, so there is none until every line is read.
+    if (LIABILITY_ROWS.some((name) => missing.includes(name))) return null;
     const amounts = LIABILITY_ROWS.flatMap((name) => {
       const row = rows[name];
       const amount = row ? pick(row) : null;

@@ -2,6 +2,32 @@
 
 Newest entry first. One entry for every working session.
 
+## 8 December 2026, seventh live session: returns printed smaller or larger than the form
+
+**Finished**
+
+- A return printed with "fit to page" comes out a little smaller than the form. Tested at 95, 88, 80, 70, 60 and 110 percent. Before: at 88 and 80 percent two Schedule C lines went to "ask the user" (safe); at 70 percent several K-1 and balance sheet lines did too.
+- Fix: each page is put back to the form's real size before any rule reads it (`atFormSize` in `src/readers/page.ts`). The size is measured from how wide the printed text is: 7.5 inches on every IRS form on file, 2023 to 2026. Every printed sample now reads exactly the same at all six sizes (`src/forms/printedSize.test.ts`).
+- One real defect fixed: when a liability line on the balance sheet could not be read, the reader still gave a "total liabilities" made of the lines it did read (214,500 where the true figure was 341,500). The Review step already ignored it, so no user saw it, but the reader now gives no total until every line is read. Both balance sheet readers.
+- A page printed so large that its top is cut off is not recognised and the user is told so. That is the right answer.
+- 225 tests pass.
+
+**Still waiting for KD**
+
+- `STRIPE_KEY` in Cloudflare, then one test purchase (steps in the fourth session's entry).
+- Read the draft pages and pass them to the lawyer.
+
+**Next**
+
+1. KD's test purchase.
+2. Phase 5 needs KD: the domain, the lawyer's review, the name check, the live Stripe key, and the yes to go live.
+3. Samples printed from real tax programs are still the real proof of the reading rules (KD asks accountants).
+
+**Questions for KD**
+
+- Yes or no: refunds are 30 days, no questions asked?
+- Has KD stored `STRIPE_KEY` in Cloudflare, and did the test purchase deliver the package? Yes or no.
+
 ## 7 December 2026, sixth live session: the source line on Review, and draft legal pages
 
 **Finished**

@@ -37,7 +37,7 @@ export interface YearEnds {
 
 export interface ScheduleL {
   rows: Partial<Record<ScheduleLRow, YearEnds>>;
-  /** The liability lines added together. Null when none of them holds an amount. */
+  /** The liability lines added together. Null when none of them holds an amount, or when any of them could not be read. */
   totalLiabilities: YearEnds;
   /** Rows that could not be found or read, so the user is asked to type them. */
   missing: ScheduleLRow[];
@@ -99,6 +99,8 @@ export function readScheduleL(page: PageContent): ScheduleL {
   }
 
   const total = (pick: (row: YearEnds) => number | null): number | null => {
+    // A total with a line left out would look like a real figure, so there is none until every line is read.
+    if (LIABILITY_ROWS.some((name) => missing.includes(name))) return null;
     const amounts = LIABILITY_ROWS.map((name) => rows[name]).flatMap((row) => {
       const amount = row ? pick(row) : null;
       return amount === null ? [] : [amount];

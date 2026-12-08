@@ -48,3 +48,7 @@ Adding a dependency needs a line in this file saying why. The fewer, the better:
 
 - **Preview hosting.** `wrangler.jsonc` describes the preview service. Cloudflare's build runs `npm ci && npm run build:worker`, then `npx wrangler deploy`, on every push to the `dev` branch.
 - **Business debts and household debts.** Settled in design v3: each loan is marked business or household. Background: SBA counts every business debt in business coverage. The approved v2 design lists all of the owner's loans together and counts the ones that stay in place only in global coverage. The engine already takes the two kinds separately. The Loan step needs a "business or household" choice for each loan. This belongs with the fuller "this year so far" block in the plan's new decisions list.
+
+## Page size
+
+Every page is put back to the form's real size before a rule reads it (`atFormSize` in `src/readers/page.ts`), because "fit to page" printing shrinks or grows every distance. The size is measured from the width of the printed text, which is 7.5 inches on every IRS form. Pages within 3 percent of real size, or with fewer than 100 pieces of text, are left as they are.

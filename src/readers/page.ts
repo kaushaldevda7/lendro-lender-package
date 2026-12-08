@@ -20,12 +20,47 @@ export interface PageText {
   text: string;
   x: number;
   y: number;
+  /** How wide the piece of text is. Used only to measure how large the page was printed. */
+  width?: number;
 }
 
 export interface PageContent {
   pageNumber: number;
   fields: PageField[];
   texts: PageText[];
+}
+
+/** How wide the printed area of an IRS form is at its real size: 7.5 inches. */
+const FORM_WIDTH = 540;
+/** Where the printed area starts at its real size: half an inch from the left edge. */
+const FORM_LEFT = 36;
+
+/**
+ * Puts a page back to the form's real size.
+ *
+ * A return printed with "fit to page" comes out a little smaller or larger than the form, and every distance on it
+ * shrinks or grows with it. The rules that find a line measure in points at the real size, so the page is brought
+ * back to that size first. The scale comes from how wide the printed text is: on every IRS form it runs the full
+ * 7.5 inches.
+ *
+ * A page close to real size, or with too little on it to measure, is returned as it is.
+ */
+export function atFormSize(page: PageContent): PageContent {
+  const printed = page.texts.filter((t) => t.text.trim() !== "");
+  if (printed.length < 100) return page;
+  const left = Math.min(...printed.map((t) => t.x));
+  const right = Math.max(...printed.map((t) => t.x + (t.width ?? 0)));
+  const width = right - left;
+  if (width < 250 || width > 1100) return page;
+  const scale = FORM_WIDTH / width;
+  if (Math.abs(scale - 1) < 0.03) return page;
+  const x = (value: number) => (value - left) * scale + FORM_LEFT;
+  const y = (value: number) => value * scale;
+  return {
+    pageNumber: page.pageNumber,
+    fields: page.fields.map((f) => ({ ...f, left: x(f.left), right: x(f.right), middleY: y(f.middleY) })),
+    texts: page.texts.map((t) => (t.width === undefined ? { ...t, x: x(t.x), y: y(t.y) } : { ...t, x: x(t.x), y: y(t.y), width: t.width * scale })),
+  };
 }
 
 /** The printed words on the same row as a field, read left to right. */

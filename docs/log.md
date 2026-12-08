@@ -2,6 +2,14 @@
 
 Newest entry first. One entry for every working session.
 
+## 8 December 2026: KD's yes on refunds
+
+- KD said yes in chat: refunds within 30 days, no questions asked. Nothing changes on the site yet. The lawyer still reviews the wording of the Refunds page before it goes live.
+
+**Question for KD**
+
+- Has KD stored `STRIPE_KEY` in Cloudflare, and did the test purchase deliver the package? Yes or no.
+
 ## 8 December 2026, scheduled weekday session: three reading traps that had no test
 
 The plan lists six known reading traps, each to have a test. Three had none: a PDF with a password, a state return saved in the same PDF, and a balance sheet split across pages. There were no open issues, and everything else open in Phases 4 and 5 waits for KD.

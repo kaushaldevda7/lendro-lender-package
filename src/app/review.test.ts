@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { runCheck } from "../engine/check";
 import { readFile, type ReadFile } from "../forms/readFile";
 import { pagesOf } from "../testing/pdf";
-import { buildReview, cashAvailable, distributions, isChanged, money, stillNeeded, typedAmount, valueOf, withChange, yearFigures } from "./review";
+import { buildReview, cashAvailable, distributions, isChanged, printedWords, money, stillNeeded, typedAmount, valueOf, withChange, yearFigures } from "./review";
 
 const returns = "tests/fixtures/returns/";
 const file = async (name: string): Promise<ReadFile> => readFile(await pagesOf(returns + name));
@@ -185,6 +185,30 @@ describe("the Review table", () => {
       await file("harbor-street-bakery-1120s-2025-printed-text.pdf"),
     ]);
     expect(twice.notes).toContain("Two business returns for 2025 were added. The first one is used.");
+  });
+
+  it("shows the words printed on the form line a number came from", async () => {
+    const review = buildReview(await sampleCompany());
+    const cell = (id: string, year: number) => review.rows.find((r) => r.id === id)!.cells[year]!;
+    expect(cell("depreciation", 2025).printed).toBe("14 Depreciation from Form 4562 not claimed on Form 1125-A or elsewhere on return (attach Form 4562)");
+    expect(cell("interest", 2023).printed).toBe("13 Interest (see instructions)");
+    expect(cell("personalTax", 2025).printed).toBe("total tax");
+    // The balance sheet total is added up from several lines, so there is no single line to show.
+    expect(cell("totalLiabilities", 2025).printed).toBeUndefined();
+  });
+
+  it("cleans a form line for showing: no dot leaders, no typed amounts, no repeated line number", () => {
+    expect(printedWords("7 Compensation of officers (see instructions—attach Form 1125-E) . . . . . . 7")).toBe(
+      "7 Compensation of officers (see instructions—attach Form 1125-E)",
+    );
+    expect(printedWords("13 Interest (see instructions) 13 22,800")).toBe("13 Interest (see instructions)");
+    expect(printedWords("1 a Gross receipts or sales 1,412,600 b Less returns and allowances 0 c Balance 1c 1,412,600")).toBe(
+      "1 a Gross receipts or sales b Less returns and allowances 0 c Balance 1c",
+    );
+    expect(printedWords("22 Ordinary business income (loss). Subtract line 21 from line 6 . . . 22 (18,400)")).toBe(
+      "22 Ordinary business income (loss). Subtract line 21 from line 6",
+    );
+    expect(printedWords("")).toBe("");
   });
 
   it("shows money the way a return does, and reads what a user types", () => {

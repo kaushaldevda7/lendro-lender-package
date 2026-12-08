@@ -127,14 +127,17 @@ export function ReviewStep(props: {
           {cell && cell.amount !== null ? (
             <div style="border: 1px solid #C9CFD6; border-radius: 6px; overflow: hidden">
               <div style="padding: 8px 12px; background: #F6F7F8; border-bottom: 1px solid #E3E6EA; font-size: 12px; font-weight: 600; color: #46515F">{cell.where}</div>
-              <div class="num" style="padding: 10px 12px; background: #FFF1B8; font-size: 15px; font-weight: 700; text-align: right">{money(cell.amount)}</div>
+              <div style="display: flex; align-items: flex-start; gap: 12px; padding: 10px 12px; background: #FFF1B8">
+                <span style="flex: 1 1 auto; min-width: 0; font-size: 13px; line-height: 1.45; overflow-wrap: anywhere">{cell.printed ?? ""}</span>
+                <span class="num" style="flex: 0 0 auto; font-size: 15px; font-weight: 700">{money(cell.amount)}</span>
+              </div>
             </div>
           ) : (
             <p style="margin: 0; font-size: 14px; line-height: 1.5; color: #5C4300; font-weight: 600">
               {row.emptyMeansNone ? "This box was empty on the return, so it counts as none." : "This number was not found in the files you added. Type it in below."}
             </p>
           )}
-          <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6675">Read from your own PDF, on this computer.</p>
+          <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6675">The line as printed in your own PDF, read on this computer.</p>
           <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">
             Amount for {sel.year}
             <input class="num" type="text" inputMode="decimal" value={boxText} onInput={(event) => type(event.currentTarget.value)} style={`${INPUT}; font-weight: 600; font-size: 17px`} />

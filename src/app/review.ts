@@ -32,6 +32,8 @@ export interface Cell {
   amount: number | null;
   /** Where it was read from, in plain words. Empty when nothing was read. */
   where: string;
+  /** The words printed on that line of the form, as read from the user's own PDF. Absent when there are none to show. */
+  printed?: string;
 }
 
 export interface Row {
@@ -134,8 +136,25 @@ const SPECS: Record<BusinessKind, RowSpec[]> = {
 
 type Found = Partial<Record<RowId, Cell>>;
 
+/**
+ * The words of a form line as they are shown on the Review step: without dot leaders, without the amounts typed on
+ * the row, and with the line number shown once.
+ */
+export function printedWords(rowText: string): string {
+  let words = rowText
+    .replace(/(\s\.)+(?=\s|$)/g, " ")
+    .split(/\s+/)
+    .filter((piece) => !/^\(?-?\d{1,3}(,\d{3})+\)?$/.test(piece));
+  // The line number is printed at both ends of a row: once is enough.
+  if (words.length > 2 && words[words.length - 1] === words[0] && /^\d{1,2}[a-z]?$/.test(words[0]!)) words = words.slice(0, -1);
+  const text = words.join(" ").trim();
+  return text.length > 120 ? `${text.slice(0, 117).trimEnd()}...` : text;
+}
+
 function put(found: Found, id: RowId, line: FoundLine | undefined, year: number): void {
-  if (line && line.amount !== null) found[id] = { amount: line.amount, where: where(line, year) };
+  if (!line || line.amount === null) return;
+  const printed = printedWords(line.source.rowText);
+  found[id] = printed === "" ? { amount: line.amount, where: where(line, year) } : { amount: line.amount, where: where(line, year), printed };
 }
 
 export function buildReview(files: readonly ReadFile[]): Review {

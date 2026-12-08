@@ -4,7 +4,8 @@ import { join } from "node:path";
 import { strFromU8, unzipSync } from "fflate";
 import { describe, expect, it } from "vitest";
 import { checkInputs, SAMPLE_FORM } from "../app/loanForm";
-import { buildReview, withChange, yearFigures, type Changes } from "../app/review";
+import { buildReview, valueOf, withChange, yearFigures, type Changes } from "../app/review";
+import { typedReturn } from "../app/typed";
 import { runCheck } from "../engine/check";
 import { readFile, type ReadFile } from "../forms/readFile";
 import { pagesOf } from "../testing/pdf";
@@ -130,5 +131,33 @@ describe("the package for the sample company", () => {
     expect(summary).toContain("Harbor Street Bakery LLC");
     expect(summary).toContain("<f>IF(B6=0,");
     expect(strFromU8(zip["xl/worksheets/sheet3.xml"]!)).toContain("Paid off by the new loan");
+  });
+});
+
+describe("the package for returns typed by hand", () => {
+  it("gives the same answer as the files, and says the borrower entered the numbers", async () => {
+    const files: ReadFile[] = [];
+    for (const year of [2023, 2024, 2025]) {
+      files.push(readFile(await pagesOf(`${returns}harbor-street-bakery-1120s-${year}-form-fields.pdf`)));
+      files.push(readFile(await pagesOf(`${returns}harbor-street-owner-1040-${year}-form-fields.pdf`)));
+    }
+    const fromFiles = buildReview(files);
+    const review = buildReview([2023, 2024, 2025].map((year) => typedReturn("1120-S", year)));
+    // The owner types every number the files held.
+    let changes: Changes = {};
+    for (const row of fromFiles.rows) {
+      for (const year of fromFiles.years) {
+        const amount = valueOf(fromFiles, {}, row.id, year);
+        if (amount !== null) changes = withChange(changes, row.id, year, amount);
+      }
+    }
+    const inputs = checkInputs(SAMPLE_FORM, yearFigures(review, changes)!)!;
+    const m = buildPackage({ review, changes, form: SAMPLE_FORM, inputs, result: runCheck(inputs), today: new Date(2026, 11, 8) });
+    expect(shown(m.headline.businessCoverage, "times")).toBe("1.60x");
+    expect(shown(m.headline.globalCoverage, "times")).toBe("1.40x");
+    expect(m.headline.cashAvailable).toBe(248_500);
+    expect(m.changedByBorrower.length).toBeGreaterThan(0);
+    expect((await packagePdf(m)).length).toBeGreaterThan(1000);
+    expect(packageXlsx(m).length).toBeGreaterThan(1000);
   });
 });

@@ -52,3 +52,7 @@ Adding a dependency needs a line in this file saying why. The fewer, the better:
 ## Page size
 
 Every page is put back to the form's real size before a rule reads it (`atFormSize` in `src/readers/page.ts`), because "fit to page" printing shrinks or grows every distance. The size is measured from the width of the printed text, which is 7.5 inches on every IRS form. Pages within 3 percent of real size, or with fewer than 100 pieces of text, are left as they are.
+
+## Several returns in one file
+
+`readFiles` in `src/forms/readFile.ts` splits a file at the first page of each return (Form 1120-S, 1120, 1065 or 1040, with at least one amount read on it) and reads each part with `readFile`. A second copy of a return already read is left out. A file with one return gives exactly what `readFile` gives.

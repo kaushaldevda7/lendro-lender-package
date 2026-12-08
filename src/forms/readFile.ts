@@ -4,9 +4,11 @@
  */
 
 import type { PageContent } from "../readers/page";
+import { isF1065Page1, readF1065Page1 } from "./f1065";
 import { isF1065File, readF1065Return, type F1065Return } from "./f1065Return";
-import { isF1040File, readF1040Return, type F1040Return } from "./f1040";
-import { isF1120File, readF1120Return, type F1120Return } from "./f1120";
+import { isF1040File, isF1040Page1, readF1040, readF1040Return, type F1040Return } from "./f1040";
+import { isF1120File, isF1120Page1, readF1120Page1, readF1120Return, type F1120Return } from "./f1120";
+import { isF1120SPage1, readF1120SPage1 } from "./f1120s";
 import { isF1120SFile, readF1120SReturn, type F1120SReturn } from "./f1120sReturn";
 import { readF4562s, type F4562 } from "./f4562";
 
@@ -42,4 +44,56 @@ export function readFile(pages: readonly PageContent[]): ReadFile {
   if (isF1040File(pages)) return { kind: "1040", result: readF1040Return(pages), f4562 };
   if (f4562.length > 0) return { kind: "4562", f4562 };
   return { kind: "other" };
+}
+
+/**
+ * True for the first page of a return that has amounts on it. A cover sheet or a signature form that only names
+ * the return does not count, and neither does a blank form.
+ */
+function startsAReturn(page: PageContent): boolean {
+  const anyLine = (lines: object) => Object.keys(lines).length > 0;
+  if (isF1120SPage1(page)) return anyLine(readF1120SPage1(page).lines);
+  if (isF1120Page1(page)) return anyLine(readF1120Page1(page).lines);
+  if (isF1065Page1(page)) return anyLine(readF1065Page1(page).lines);
+  if (isF1040Page1(page)) return anyLine(readF1040([page]).lines);
+  return false;
+}
+
+/** One return found in a file, with the pages of the file it sits on. */
+export interface ReadPart {
+  read: ReadFile;
+  firstPage: number;
+  lastPage: number;
+}
+
+/** The same thing read twice, for example a filing copy and a client copy, wherever each sits in the file. */
+function sameRead(a: ReadFile, b: ReadFile): boolean {
+  const withoutPlaces = (read: ReadFile) => JSON.stringify(read, (key, value: unknown) => (key === "pageNumber" ? undefined : value));
+  return withoutPlaces(a) === withoutPlaces(b);
+}
+
+/**
+ * Reads every return in a file. People often save several years, or the business and the personal return, as one
+ * PDF. Each return runs from its own first page to the page before the next return's first page, so the schedules
+ * and K-1s that follow a return stay with it. A second copy of a return already read is left out.
+ *
+ * A file with one return, or none, gives exactly what readFile gives.
+ */
+export function readFiles(pages: readonly PageContent[]): ReadPart[] {
+  const whole = (): ReadPart[] => [{ read: readFile(pages), firstPage: 1, lastPage: pages.length }];
+  if (isScan(pages)) return whole();
+  const starts = pages.flatMap((page, index) => (startsAReturn(page) ? [index] : []));
+  if (starts.length < 2) return whole();
+
+  const parts: ReadPart[] = [];
+  starts.forEach((start, n) => {
+    // Pages before the first return, such as a cover letter, stay with the first return.
+    const from = n === 0 ? 0 : start;
+    const to = n + 1 < starts.length ? starts[n + 1]! : pages.length;
+    const read = readFile(pages.slice(from, to));
+    if (read.kind === "scan" || read.kind === "other") return;
+    if (parts.some((earlier) => sameRead(earlier.read, read))) return;
+    parts.push({ read, firstPage: from + 1, lastPage: to });
+  });
+  return parts.length === 0 ? whole() : parts;
 }

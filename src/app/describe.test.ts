@@ -68,4 +68,12 @@ describe("what the Upload step says about a file", () => {
     expect(summaryLine([ok])).toBe("1 file read on this computer. Nothing was uploaded.");
     expect(summaryLine([ok, ok, { ...ok, ok: false }])).toBe("2 files read on this computer. Nothing was uploaded.");
   });
+
+  it("names the pages when one file holds several returns, and counts the file once", () => {
+    const first = describeFile("all years.pdf", 10, { kind: "other" }, { firstPage: 1, lastPage: 5, later: false });
+    const second = describeFile("all years.pdf", 10, { kind: "4562", f4562: [] }, { firstPage: 6, lastPage: 6, later: true });
+    expect(first.detail).toBe("all years.pdf · pages 1 to 5");
+    expect(second.detail).toBe("all years.pdf · page 6");
+    expect(summaryLine([{ ...first, ok: true }, second])).toBe("1 file read on this computer. Nothing was uploaded.");
+  });
 });

@@ -11,6 +11,16 @@ export interface FileRow {
   detail: string;
   /** For the anonymous counter: the form and year, when known. Never the file's name or any number from it. */
   signal: { form: "1040" | "1120" | "1120-S" | "1065" | "other"; year: number | null };
+  /** True for the second and later returns found in one file, so the file is counted once. */
+  sameFile?: true;
+}
+
+/** Where in its file a return sits, when the file holds more than one. */
+export interface PageRange {
+  firstPage: number;
+  lastPage: number;
+  /** True for every return after the first one in the file. */
+  later: boolean;
 }
 
 /** What the page hands over for one dropped file: either what was read, or that the file could not be opened. */
@@ -44,7 +54,14 @@ function partOf(read: ReadFile): string {
   return `Form ${read.kind}`;
 }
 
-export function describeFile(fileName: string, pageCount: number, dropped: Dropped): FileRow {
+export function describeFile(fileName: string, pageCount: number, dropped: Dropped, range?: PageRange): FileRow {
+  const row = describeWhole(fileName, pageCount, dropped);
+  if (!range) return row;
+  const pages = range.firstPage === range.lastPage ? `page ${range.firstPage}` : `pages ${range.firstPage} to ${range.lastPage}`;
+  return { ...row, detail: `${fileName} · ${pages}`, ...(range.later ? { sameFile: true as const } : {}) };
+}
+
+function describeWhole(fileName: string, pageCount: number, dropped: Dropped): FileRow {
   const pages = pageCount === 1 ? "1 page" : `${pageCount} pages`;
   switch (dropped.kind) {
     case "1120-S":
@@ -90,7 +107,7 @@ export function describeFile(fileName: string, pageCount: number, dropped: Dropp
 
 /** The line under the list, such as "3 files read on this computer. Nothing was uploaded." */
 export function summaryLine(rows: readonly FileRow[]): string {
-  const read = rows.filter((r) => r.ok).length;
+  const read = rows.filter((r) => r.ok && !r.sameFile).length;
   const files = read === 1 ? "1 file" : `${read} files`;
   return `${files} read on this computer. Nothing was uploaded.`;
 }

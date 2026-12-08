@@ -2,7 +2,34 @@
 
 Newest entry first. One entry for every working session.
 
-## 8 December 2026, seventh live session: returns printed smaller or larger than the form
+## 7 December 2026, eighth live session: several returns saved as one PDF
+
+**Finished**
+
+- Found by testing: when one PDF held more than one return (three years together, or the business and the personal return), only the first return was read and the rest were dropped without a word. Two years of Form 1040 in one file came back with most lines unread. No wrong number was shown, but the user was not told.
+- Fix: every return in a file is now read (`readFiles` in `src/forms/readFile.ts`). A return runs from its own first page to the page before the next return's first page, so its schedules and K-1s stay with it. The Upload step shows one row for each return with its pages, for example "pages 7 to 12", and still counts the file once.
+- A second copy of the same return in the file (filing copy and client copy) is left out. A cover sheet, a signature form or a blank form does not start a new return: the first page must hold at least one amount.
+- A file with one return reads exactly as before. Checked on every sample file.
+- Checked in a browser at phone size with one PDF holding nine documents: six rows, three business years with their K-1s and three personal years.
+- 233 tests pass.
+
+**Still waiting for KD**
+
+- `STRIPE_KEY` in Cloudflare, then one test purchase (steps in the fourth session's entry).
+- Read the draft pages and pass them to the lawyer.
+
+**Next**
+
+1. KD's test purchase.
+2. Phase 5 needs KD: the domain, the lawyer's review, the name check, the live Stripe key, and the yes to go live.
+3. Samples printed from real tax programs are still the real proof of the reading rules (KD asks accountants).
+
+**Questions for KD**
+
+- Yes or no: refunds are 30 days, no questions asked?
+- Has KD stored `STRIPE_KEY` in Cloudflare, and did the test purchase deliver the package? Yes or no.
+
+## 7 December 2026, seventh live session: returns printed smaller or larger than the form
 
 **Finished**
 

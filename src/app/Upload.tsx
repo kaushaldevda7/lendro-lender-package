@@ -3,7 +3,7 @@
  */
 
 import { useRef, useState } from "preact/hooks";
-import { readFile } from "../forms/readFile";
+import { readFiles } from "../forms/readFile";
 import { describeFile, summaryLine, type Dropped, type FileRow } from "./describe";
 import { pagesOfFile } from "./openPdf";
 import { send } from "./signal";
@@ -40,14 +40,22 @@ function sampleName(path: string): string {
 
 let nextId = 1;
 
-async function load(name: string, blob: Blob, sample: boolean): Promise<LoadedFile> {
+/** One file can hold several returns, for example three years saved as one PDF. Each one gets its own row. */
+async function load(name: string, blob: Blob, sample: boolean): Promise<LoadedFile[]> {
   const pages = await pagesOfFile(blob);
-  const dropped: Dropped = pages === null ? { kind: "unopenable" } : readFile(pages);
-  const row = describeFile(name, pages?.length ?? 0, dropped);
-  // The counter hears the form and the year. It never hears the file's name or anything inside the file.
-  if (row.ok && row.signal.year !== null) send({ e: "file_read", form: row.signal.form, year: row.signal.year });
-  else if (!row.ok) send({ e: "file_unreadable", form: row.signal.form, year: new Date().getFullYear() });
-  return { id: nextId++, sample, row, dropped };
+  const parts: Array<{ dropped: Dropped; row: FileRow }> =
+    pages === null
+      ? [{ dropped: { kind: "unopenable" }, row: describeFile(name, 0, { kind: "unopenable" }) }]
+      : readFiles(pages).map((part, index, all) => ({
+          dropped: part.read,
+          row: describeFile(name, pages.length, part.read, all.length > 1 ? { firstPage: part.firstPage, lastPage: part.lastPage, later: index > 0 } : undefined),
+        }));
+  return parts.map(({ dropped, row }) => {
+    // The counter hears the form and the year. It never hears the file's name or anything inside the file.
+    if (row.ok && row.signal.year !== null) send({ e: "file_read", form: row.signal.form, year: row.signal.year });
+    else if (!row.ok) send({ e: "file_unreadable", form: row.signal.form, year: new Date().getFullYear() });
+    return { id: nextId++, sample, row, dropped };
+  });
 }
 
 const PRIMARY =
@@ -78,7 +86,7 @@ export function Upload(props: {
     setBusy(true);
     for (const item of list) {
       const loaded = await load(item.name, await item.blob, sample);
-      setFiles((current) => [...current, loaded]);
+      setFiles((current) => [...current, ...loaded]);
     }
     setBusy(false);
   }

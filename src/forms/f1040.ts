@@ -28,6 +28,11 @@ const F1040_RULES: Record<F1040Line, CellRule> = {
   totalTax: { labels: ["24", "24a"], words: /total tax/i },
 };
 
+/** True for page 1 of Form 1040 or 1040-SR. */
+export function isF1040Page1(page: PageContent): boolean {
+  return /U\.S\. Individual Income Tax Return|U\.S\. Income Tax Return for Seniors/i.test(allText(page));
+}
+
 /** True for page 1 or page 2 of Form 1040 or 1040-SR. */
 export function isF1040Page(page: PageContent): boolean {
   const all = allText(page);

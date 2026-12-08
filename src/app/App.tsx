@@ -5,7 +5,7 @@
 
 import { useEffect, useMemo, useState } from "preact/hooks";
 import type { ReadFile } from "../forms/readFile";
-import { askPaid, browserStore, clearHeld, held, hold, paidIdFrom, type Unlock } from "./held";
+import { askPaid, askRefund, browserStore, clearHeld, held, hold, paidIdFrom, type Unlock } from "./held";
 import { EMPTY_FORM, SAMPLE_FORM, type LoanForm } from "./loanForm";
 import { LoanStep } from "./LoanStep";
 import { ResultsStep } from "./ResultsStep";
@@ -147,6 +147,12 @@ export function App() {
           unlock={unlock}
           isHeld={isHeld}
           onDeleteHeld={deleteHeld}
+          onRefund={async () => {
+            if (!paidId) return "not possible";
+            const answer = await askRefund(paidId);
+            if (answer === "refunded") setUnlock("refunded");
+            return answer;
+          }}
           onPay={() => {
             // The numbers stay in this browser while the user is on Stripe's page.
             setIsHeld(hold(browserStore(), toSavedText({ files, changes, form }, new Date()), Date.now()));

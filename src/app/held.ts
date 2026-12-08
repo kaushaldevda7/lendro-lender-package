@@ -68,7 +68,7 @@ export function paidIdFrom(search: string): string | null {
   return id !== null && /^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(id) ? id : null;
 }
 
-export type Unlock = "checking" | "paid" | "not paid" | "not set up" | "try again";
+export type Unlock = "checking" | "paid" | "not paid" | "refunded" | "not set up" | "try again";
 
 /** Asks Lendro's service whether the session was paid. Only the session id is sent. */
 export async function askPaid(id: string, fetcher: typeof fetch = fetch): Promise<Unlock> {
@@ -77,9 +77,27 @@ export async function askPaid(id: string, fetcher: typeof fetch = fetch): Promis
     const body: unknown = await response.json().catch(() => null);
     const data = typeof body === "object" && body !== null ? (body as { paid?: unknown; reason?: unknown }) : {};
     if (data.paid === true) return "paid";
+    if (data.reason === "refunded") return "refunded";
     if (data.reason === "not set up") return "not set up";
     if (response.status >= 500) return "try again";
     return "not paid";
+  } catch {
+    return "try again";
+  }
+}
+
+export type RefundAnswer = "refunded" | "not possible" | "not set up" | "try again";
+
+/** Asks Lendro's service to send the payment back to the card. Only the session id is sent. */
+export async function askRefund(id: string, fetcher: typeof fetch = fetch): Promise<RefundAnswer> {
+  try {
+    const response = await fetcher(`/refund?id=${encodeURIComponent(id)}`, { method: "POST", cache: "no-store" });
+    const body: unknown = await response.json().catch(() => null);
+    const data = typeof body === "object" && body !== null ? (body as { refunded?: unknown; reason?: unknown }) : {};
+    if (data.refunded === true) return "refunded";
+    if (data.reason === "not set up") return "not set up";
+    if (data.reason === "not possible" || data.reason === "bad id") return "not possible";
+    return "try again";
   } catch {
     return "try again";
   }

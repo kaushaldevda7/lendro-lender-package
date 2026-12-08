@@ -2,6 +2,34 @@
 
 Newest entry first. One entry for every working session.
 
+## 8 December 2026, ninth live session: the refund button, in Stripe's test mode
+
+KD asked for refunds that happen by themselves, and said go ahead.
+
+**Finished**
+
+- "Get a refund" on the Results step, shown only after a confirmed payment. It asks once ("Your $129 goes back to the card you paid with. The downloads on this page stop working."), then the service asks Stripe to send the whole payment back. Fixed rules, no AI and no person in the middle.
+- The rules (`refund` in `worker/pay.js`): the payment must be Lendro's own payment link, paid, and no older than 30 days. The whole amount, once: the browser sends only the session id and never a figure, and Stripe is told to make one refund however often the button is pressed. Only Lendro's own page can call it.
+- After a refund the package locks: the link the buyer came back with no longer unlocks the downloads.
+- Refunds are counted (a number a day, nothing about the buyer), for the weekly review.
+- Tested: 253 tests pass. Walked through in a browser at phone size with Stripe stood in. Not yet tried against Stripe itself: that needs the key below.
+- No money can move: the Stripe account is the sandbox, and the service has no key yet.
+
+**What a refund costs** (Stripe's support page, read 8 December 2026): Stripe keeps its processing fee from the original payment. There is no extra fee for refunding a card payment on standard pricing. So a refund costs Lendro the fee on that sale, and the buyer gets the full $129.
+
+**Limit**
+
+- A buyer can download the package and then take the refund. "No questions asked" accepts that. The weekly review watches the refund count.
+
+**Still waiting for KD**
+
+- `STRIPE_KEY` in Cloudflare. The restricted key now needs four permissions: Checkout Sessions: Read, PaymentIntents: Read, Charges: Read, Refunds: Write. Everything else: None. Then one test purchase and one test refund.
+- Read the draft pages and pass them to the lawyer. The Refunds draft should now say that the refund is made from the page itself.
+
+**Question for KD**
+
+- Has KD stored `STRIPE_KEY` with the four permissions, and did the test purchase and the test refund work? Yes or no.
+
 ## 8 December 2026: KD's yes on refunds
 
 - KD said yes in chat: refunds within 30 days, no questions asked. Nothing changes on the site yet. The lawyer still reviews the wording of the Refunds page before it goes live.

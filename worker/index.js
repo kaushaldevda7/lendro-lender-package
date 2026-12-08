@@ -7,7 +7,7 @@
  * Cloudflare: a restricted Stripe key that can only read checkout sessions).
  */
 
-import { checkPaid } from "./pay.js";
+import { checkPaid, refund } from "./pay.js";
 import { signalKey } from "./signal.js";
 
 /**
@@ -60,6 +60,21 @@ export default {
     // Back from Stripe: was this checkout session paid?
     if (url.pathname === "/paid") {
       const answer = await checkPaid(url.searchParams.get("id"), env);
+      return respond(JSON.stringify(answer.body), answer.status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
+    }
+
+    // "Get a refund": the money for one paid session goes back to the card. Only from Lendro's own page.
+    if (url.pathname === "/refund") {
+      if (request.method !== "POST") return respond("", 405, {});
+      if (request.headers.get("Origin") !== url.origin) return respond("", 403, {});
+      const answer = await refund(url.searchParams.get("id"), env);
+      if (answer.body.refunded === true) {
+        const day = new Date().toISOString().slice(0, 10);
+        await env.COUNTS.prepare("INSERT INTO counts (day, event, n) VALUES (?1, 'refund', 1) ON CONFLICT (day, event) DO UPDATE SET n = n + 1")
+          .bind(day)
+          .run()
+          .catch(() => undefined);
+      }
       return respond(JSON.stringify(answer.body), answer.status, { "Content-Type": "application/json", "Cache-Control": "no-store" });
     }
 

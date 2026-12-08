@@ -56,3 +56,7 @@ Every page is put back to the form's real size before a rule reads it (`atFormSi
 ## Several returns in one file
 
 `readFiles` in `src/forms/readFile.ts` splits a file at the first page of each return (Form 1120-S, 1120, 1065 or 1040, with at least one amount read on it) and reads each part with `readFile`. A second copy of a return already read is left out. A file with one return gives exactly what `readFile` gives.
+
+## Refunds
+
+`POST /refund?id=<checkout session id>` in `worker/index.js`, rules in `worker/pay.js`. Only from Lendro's own page (the Origin header must match). The session must be Lendro's payment link, paid, at most 30 days old and not refunded. The refund is made against the session's own payment with no amount, so it is always the whole payment, and with an idempotency key made from the session id, so it happens once. `/paid` answers "refunded" afterwards and the package locks. The key in `STRIPE_KEY` needs Checkout Sessions: Read, PaymentIntents: Read, Charges: Read and Refunds: Write.

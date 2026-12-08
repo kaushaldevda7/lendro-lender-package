@@ -9,8 +9,11 @@ import { coverageStatus, lenderQuestions, shortDollars } from "./questions";
 import { cashAvailable, money, ownerWages, valueOf, yearFigures, type Changes, type Review } from "./review";
 import { runCheck } from "../engine/check";
 import { useState } from "preact/hooks";
-import type { Unlock } from "./held";
+import type { RefundAnswer, Unlock } from "./held";
 import { BACK, CARD, Field, PRIMARY, Problems, SECONDARY } from "./ui";
+
+const LINK =
+  "min-height: 44px; padding: 0 8px; background: transparent; border: 0; color: #46515F; font: 500 14px Inter, system-ui, sans-serif; text-decoration: underline; cursor: pointer";
 
 const x = (value: number | null) => (value === null ? "n/a" : `${value.toFixed(2)}x`);
 const minus = (amount: number) => (amount === 0 ? "0" : `(${money(amount)})`);
@@ -67,6 +70,8 @@ export function ResultsStep(props: {
   /** True while the user's numbers are held in this browser. */
   isHeld: boolean;
   onDeleteHeld: () => void;
+  /** Sends the payment back to the card. On success the package locks again. */
+  onRefund: () => Promise<RefundAnswer>;
   /** Holds the numbers in this browser and goes to Stripe's payment page. */
   onPay: () => void;
   onBack: () => void;
@@ -152,6 +157,7 @@ export function ResultsStep(props: {
   const questions = lenderQuestions(review, changes, result);
 
   const paid = props.unlock === "paid";
+  const [refund, setRefund] = useState<"closed" | "asking" | "sending" | "try again" | "not set up" | "not possible">("closed");
   const download = async (kind: "pdf" | "xlsx") => {
     setMaking(true);
     try {
@@ -231,6 +237,34 @@ export function ResultsStep(props: {
             <p style="margin: 0; font-size: 13px; line-height: 1.5; color: #5B6675">
               Made on this computer. The link you came back with keeps working for 30 days: keep it, and use "Save this check" below so you can make the package again.
             </p>
+            {refund === "closed" ? (
+              <div>
+                <button type="button" onClick={() => setRefund("asking")} style={LINK}>Get a refund</button>
+              </div>
+            ) : (
+              <div style="display: flex; flex-direction: column; gap: 12px; padding: 16px; background: #F6F7F8; border-radius: 8px">
+                <p style="margin: 0; font-size: 15px; line-height: 1.5">
+                  Your $129 goes back to the card you paid with. The downloads on this page stop working.
+                </p>
+                {refund === "try again" && <p role="status" style="margin: 0; font-size: 15px; font-weight: 600; color: #5C4300">The refund could not be sent just now. Try again in a minute.</p>}
+                {refund === "not set up" && <p role="status" style="margin: 0; font-size: 15px; font-weight: 600; color: #5C4300">Refunds from this page are not switched on yet. Write to hello@lendro.ai and we will send it back.</p>}
+                {refund === "not possible" && <p role="status" style="margin: 0; font-size: 15px; font-weight: 600; color: #5C4300">This payment cannot be refunded from this page. Write to hello@lendro.ai.</p>}
+                <div style="display: flex; flex-wrap: wrap; gap: 12px">
+                  <button
+                    type="button"
+                    disabled={refund === "sending"}
+                    onClick={() => {
+                      setRefund("sending");
+                      void props.onRefund().then((answer) => setRefund(answer === "refunded" ? "closed" : answer));
+                    }}
+                    style={SECONDARY}
+                  >
+                    {refund === "sending" ? "Sending your refund…" : "Refund my $129"}
+                  </button>
+                  <button type="button" disabled={refund === "sending"} onClick={() => setRefund("closed")} style={LINK}>Keep the package</button>
+                </div>
+              </div>
+            )}
           </>
         ) : (
           <>
@@ -238,6 +272,7 @@ export function ResultsStep(props: {
               Your file, in the format lenders use: a PDF and an Excel file with a source line for every figure. $129, one payment.
             </p>
             {props.unlock === "checking" && <p role="status" style="margin: 0; font-size: 15px; font-weight: 600">Checking your payment…</p>}
+            {props.unlock === "refunded" && <p role="status" style="margin: 0; font-size: 15px; line-height: 1.5; font-weight: 600; color: #0B6B4F">Your $129 refund has been sent to the card you paid with. Banks usually show it within 5 to 10 business days.</p>}
             {props.unlock === "not paid" && <p role="status" style="margin: 0; font-size: 15px; font-weight: 600; color: #8A1C1C">That payment was not completed, or its 30 days have passed.</p>}
             {props.unlock === "try again" && <p role="status" style="margin: 0; font-size: 15px; font-weight: 600; color: #5C4300">Your payment could not be checked just now. Reload this page in a minute.</p>}
             {props.unlock === "not set up" && <p role="status" style="margin: 0; font-size: 15px; font-weight: 600; color: #5C4300">Payments are not switched on yet.</p>}

@@ -128,3 +128,14 @@ export function summaryLine(rows: readonly FileRow[]): string {
   const files = read === 1 ? "1 file" : `${read} files`;
   return `${files} read on this computer. Nothing was uploaded.`;
 }
+
+/**
+ * The same summary for a screen reader, said once the files have been read. It also names each file that needs a
+ * look, because the yellow rows are only seen, not heard.
+ */
+export function spokenSummary(rows: readonly FileRow[]): string {
+  const problems = rows.filter((r) => !r.ok).map((r) => r.title);
+  if (problems.length === 0) return summaryLine(rows);
+  const count = problems.length === 1 ? "1 file needs a look" : `${problems.length} files need a look`;
+  return `${summaryLine(rows)} ${count}: ${problems.join("; ")}.`;
+}

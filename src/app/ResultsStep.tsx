@@ -21,21 +21,22 @@ const TONE = { good: "#0B6B4F", warn: "#5C4300", bad: "#8A1C1C", none: "#46515F"
 
 function Table(props: { title: string; years: number[]; rows: Array<{ label: string; cells: string[]; total?: boolean }> }) {
   return (
-    <div style={`${CARD}; overflow: hidden`}>
-      <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 20px; border-bottom: 1px solid #E3E6EA; background: #F6F7F8; font-size: 13px; font-weight: 700">
-        <span style="flex: 1 1 200px">{props.title}</span>
-        <span style="display: flex; gap: 4px; margin-left: auto">
+    // Drawn with flexible rows so it folds on a phone, and named as a table so a screen reader says the year with each figure.
+    <div role="table" aria-label={props.title} style={`${CARD}; overflow: hidden`}>
+      <div role="row" style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 12px 20px; border-bottom: 1px solid #E3E6EA; background: #F6F7F8; font-size: 13px; font-weight: 700">
+        <span role="columnheader" style="flex: 1 1 200px">{props.title}</span>
+        <span role="presentation" style="display: flex; gap: 4px; margin-left: auto">
           {props.years.map((year) => (
-            <span key={year} class="num cell" style="flex: 0 0 88px; text-align: right; color: #46515F">{year}</span>
+            <span key={year} role="columnheader" class="num cell" style="flex: 0 0 88px; text-align: right; color: #46515F">{year}</span>
           ))}
         </span>
       </div>
       {props.rows.map((row) => (
-        <div key={row.label} style={`display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 10px 20px; border-bottom: 1px solid #EEF0F2; font-size: 15px; font-weight: ${row.total ? 700 : 400}; background: ${row.total ? "#F6F7F8" : "#FFFFFF"}`}>
-          <span style="flex: 1 1 200px; min-width: 0">{row.label}</span>
-          <span style="display: flex; gap: 4px; margin-left: auto">
+        <div key={row.label} role="row" style={`display: flex; flex-wrap: wrap; align-items: center; gap: 2px 12px; padding: 10px 20px; border-bottom: 1px solid #EEF0F2; font-size: 15px; font-weight: ${row.total ? 700 : 400}; background: ${row.total ? "#F6F7F8" : "#FFFFFF"}`}>
+          <span role="rowheader" style="flex: 1 1 200px; min-width: 0">{row.label}</span>
+          <span role="presentation" style="display: flex; gap: 4px; margin-left: auto">
             {row.cells.map((cell, i) => (
-              <span key={i} class="num cell" style="flex: 0 0 88px; text-align: right">{cell}</span>
+              <span key={i} role="cell" class="num cell" style="flex: 0 0 88px; text-align: right">{cell}</span>
             ))}
           </span>
         </div>

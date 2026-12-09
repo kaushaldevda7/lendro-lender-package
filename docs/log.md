@@ -2,6 +2,50 @@
 
 Newest entry first. One entry for every working session.
 
+## 9 December 2026, scheduled weekday session: the check works with a keyboard, a screen reader and a small phone
+
+The plan's design rules say the site is usable by everyone (WCAG 2.2 AA: full keyboard use, labelled fields, readable contrast). No session had checked it. There were no open issues, and the rest of Phases 4 and 5 waits for KD.
+
+**Found, by walking every page and step with the keyboard alone, at phone size and at 320 pixels wide, and with an automatic checker**
+
+- On a phone, a tap on a number on the Review step showed nothing: the panel that says where the number came from, and the box to type it in, sit below the whole list. A first-time user tapping "Add" on a missing number would have seen no change.
+- After every step change the keyboard's place was lost, and a screen reader said nothing: the tab title was the same on all four steps.
+- The same loss of place after "Type the numbers yourself", its Cancel, and removing a file.
+- Files that were read, or that need a look, were only shown, not said.
+- The front page scrolled sideways at 320 pixels, had no main part marked, and its menu and footer links were under 24 pixels high.
+- Contrast, labels and field names were already right. The checker's only findings were the missing main part and the preview bar.
+
+**Finished**
+
+- Review: picking a number moves to its panel, on a phone and with a keyboard. Tab then goes to the amount box. "Back to the list", or Escape, returns to the number. A wrong entry is said aloud and tied to the box.
+- Each step has its own tab title ("Check what we read (step 2 of 4) - Lendro"), and a step change moves to the step's heading (`src/app/steps.ts`, `App.tsx`).
+- Upload: the keyboard's place is kept when the typing panel opens or closes and when a file is removed. A screen reader hears how many files were read and the name of each one that needs a look.
+- Results: the two tables are named as tables, so each figure is read with its year and its line.
+- Front page and numbers page: a main part, no sideways scroll at 320 pixels, links at least 44 pixels high, and the same green keyboard outline as the check.
+- 17 new tests (`src/app/accessible.test.ts`): the titles, the spoken summary, the bones of each page, and the contrast of every text colour on every light background the site uses. 287 tests pass.
+- After the fixes the checker finds nothing on any page or step, at desktop and phone size, and the pages still make no request to any outside address.
+- `docs/accessibility.md` lists what is held by tests, what is checked in a browser, and what is open. No new dependency: the checker is run from outside the repository.
+
+**Limit**
+
+- Not yet tried by a person who uses a screen reader. The package PDF is not tagged for screen readers; the Excel file holds the same figures.
+- The accessibility statement is a launch page and goes to the lawyer with the other legal pages.
+
+**Still waiting for KD**
+
+- `STRIPE_KEY` in Cloudflare with four permissions (ninth session's entry of 8 December), then one test purchase and one test refund.
+- The legal drafts to the lawyer. Sample returns printed from real tax programs, from accountants.
+
+**Next**
+
+1. KD's test purchase and test refund.
+2. With no word from KD: the page that shows how to test the privacy claim yourself (in the plan's build rules), then the free calculators of Phase 5.
+3. Phase 5 needs KD: the domain, the lawyer's review, the name check, the live Stripe key, and the yes to go live.
+
+**Question for KD**
+
+- Has KD stored `STRIPE_KEY` in Cloudflare, and did the test purchase deliver the package? Yes or no.
+
 ## 8 December 2026, twelfth live session: the page "How the numbers are worked out"
 
 **Finished**

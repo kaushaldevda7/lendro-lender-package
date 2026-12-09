@@ -4,7 +4,7 @@
 
 import { useEffect, useRef, useState } from "preact/hooks";
 import { readFiles } from "../forms/readFile";
-import { describeFile, summaryLine, type Dropped, type FileRow } from "./describe";
+import { describeFile, spokenSummary, summaryLine, type Dropped, type FileRow } from "./describe";
 import { pagesOfFile } from "./openPdf";
 import { send } from "./signal";
 import { TYPED_KINDS, typedReturn, typedRow, yearsToOffer, type TypedKind } from "./typed";
@@ -87,6 +87,15 @@ export function Upload(props: {
   const savedPicker = useRef<HTMLInputElement>(null);
   const [savedProblem, setSavedProblem] = useState(false);
   const [typing, setTyping] = useState(false);
+  // Opening or closing the typing panel removes the button that was pressed, so the keyboard's place is moved by hand.
+  const typingHeading = useRef<HTMLHeadingElement>(null);
+  const typingOpener = useRef<HTMLButtonElement>(null);
+  const typingWasOpen = useRef(false);
+  useEffect(() => {
+    if (typing) typingHeading.current?.focus();
+    else if (typingWasOpen.current) typingOpener.current?.focus();
+    typingWasOpen.current = typing;
+  }, [typing]);
   const [typedKind, setTypedKind] = useState<TypedKind>("1120-S");
   const offered = yearsToOffer(new Date());
   const [typedYears, setTypedYears] = useState<number[]>(offered);
@@ -128,6 +137,13 @@ export function Upload(props: {
   }, []);
 
   const anyRead = files.some((f) => f.row.ok);
+
+  // Removing a file removes the button that was pressed, so the keyboard's place goes to "Choose files".
+  const chooser = useRef<HTMLButtonElement>(null);
+  const remove = (id: number | null) => {
+    setFiles((current) => (id === null ? [] : current.filter((x) => x.id !== id)));
+    chooser.current?.focus();
+  };
 
   return (
     <main style="max-width: 760px; margin: 0 auto; padding: 48px 32px; display: flex; flex-direction: column; gap: 24px">
@@ -173,7 +189,7 @@ export function Upload(props: {
         )}
         <div style="font-size: 18px; font-weight: 600">{files.length === 0 ? "Drop PDFs here" : "Drop more PDFs here"}</div>
         <div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px">
-          <button type="button" disabled={busy} onClick={() => picker.current?.click()} style={PRIMARY}>
+          <button ref={chooser} type="button" disabled={busy} onClick={() => picker.current?.click()} style={PRIMARY}>
             Choose files
           </button>
           {files.length === 0 && (
@@ -183,7 +199,7 @@ export function Upload(props: {
           )}
         </div>
         <div role="status" aria-live="polite" style="font-size: 14px; color: #46515F; min-height: 20px">
-          {busy ? "Reading on this computer…" : ""}
+          {busy ? "Reading on this computer…" : files.length > 0 ? <span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap">{spokenSummary(files.map((f) => f.row))}</span> : ""}
         </div>
       </div>
 
@@ -200,7 +216,7 @@ export function Upload(props: {
                     <div style="font-size: 15px; font-weight: 600">{f.row.title}</div>
                     <div style="font-size: 13px; color: #5B6675; overflow-wrap: anywhere">{f.row.detail}</div>
                   </div>
-                  <button type="button" onClick={() => setFiles((current) => current.filter((x) => x.id !== f.id))} style={LINK_BUTTON}>
+                  <button type="button" onClick={() => remove(f.id)} style={LINK_BUTTON}>
                     Remove
                   </button>
                 </div>
@@ -217,7 +233,7 @@ export function Upload(props: {
                   </div>
                   <button
                     type="button"
-                    onClick={() => setFiles((current) => current.filter((x) => x.id !== f.id))}
+                    onClick={() => remove(f.id)}
                     style="min-height: 44px; padding: 0 8px; background: transparent; border: 0; color: #5C4300; font: 500 14px Inter, system-ui, sans-serif; text-decoration: underline; cursor: pointer"
                   >
                     Remove
@@ -227,7 +243,7 @@ export function Upload(props: {
             )}
             <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 12px 20px; background: #F6F7F8">
               <span style="font-size: 14px; color: #46515F">{summaryLine(files.map((f) => f.row))}</span>
-              <button type="button" onClick={() => setFiles(() => [])} style={LINK_BUTTON}>
+              <button type="button" onClick={() => remove(null)} style={LINK_BUTTON}>
                 Remove all
               </button>
             </div>
@@ -248,13 +264,13 @@ export function Upload(props: {
       {!typing ? (
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; font-size: 14px; color: #46515F">
           <span>Only a paper copy or a scan?</span>
-          <button type="button" onClick={() => setTyping(true)} style={LINK_BUTTON}>
+          <button ref={typingOpener} type="button" onClick={() => setTyping(true)} style={LINK_BUTTON}>
             Type the numbers yourself
           </button>
         </div>
       ) : (
         <div style="background: #FFFFFF; border: 1px solid #DDE1E6; border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 16px">
-          <div style="font-size: 18px; font-weight: 600">Type the numbers yourself</div>
+          <h2 ref={typingHeading} tabIndex={-1} style="margin: 0; font-size: 18px; font-weight: 600">Type the numbers yourself</h2>
           <p style="margin: 0; font-size: 15px; line-height: 1.5; color: #46515F">
             On the next step you type about eight numbers for each year. Each one names the line of your return it comes from.
           </p>

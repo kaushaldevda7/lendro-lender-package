@@ -64,3 +64,7 @@ Every page is put back to the form's real size before a rule reads it (`atFormSi
 ## Site pages
 
 `index.html` (front page), `check.html` (the tool, at `/check`) and `numbers.html` (how the numbers are worked out, at `/numbers`). The two pages that do not open a tax return are plain HTML with no script. The figures on `numbers.html` are tied to the engine by `src/engine/numbersPage.test.ts`.
+
+## Usable by everyone
+
+`docs/accessibility.md` says what is held by tests and what is checked in a browser. In the check, the keyboard's place is moved by hand wherever the button that was pressed leaves the screen: on a step change (`App.tsx`), when a number is picked on Review, and when a file is removed. The four steps and their tab titles are in `src/app/steps.ts`.

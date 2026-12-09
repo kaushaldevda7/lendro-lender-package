@@ -9,11 +9,13 @@
       body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0F1B2D;background:#FFFFFF}
       a{color:#0B6B4F}a:hover{color:#084F3A}
       .num{font-variant-numeric:tabular-nums}
-      summary{cursor:pointer}
+      summary{cursor:pointer;padding:4px 0}
+      nav a,footer a{display:inline-flex;align-items:center;min-height:44px}
+      a:focus-visible,summary:focus-visible{outline:3px solid #0B6B4F;outline-offset:2px;border-radius:4px}
     </style>
   </head>
   <body>
-<div style="background: #0F1B2D; color: #FFFFFF; font-size: 14px; line-height: 1.5; text-align: center; padding: 10px 16px">Preview. The free check works. The full package cannot be bought yet.</div>
+<div role="region" aria-label="Preview notice" style="background: #0F1B2D; color: #FFFFFF; font-size: 14px; line-height: 1.5; text-align: center; padding: 10px 16px">Preview. The free check works. The full package cannot be bought yet.</div>
 <div style="background: #FFFFFF">
 <header style="max-width: 1120px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
 <a href="/" style="font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #0F1B2D; text-decoration: none">Lendro</a>
@@ -76,7 +78,7 @@
 <p style="margin: 40px 0 0"><a href="/check" style="display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; background: #0B6B4F; border-radius: 8px; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 17px">Check my file, free</a></p>
 </main>
 <footer style="border-top: 1px solid #E3E6EA">
-<div style="max-width: 1120px; margin: 0 auto; padding: 32px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 16px; font-size: 14px; color: #46515F">
+<div style="max-width: 1120px; margin: 0 auto; padding: 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; font-size: 14px; color: #46515F">
 <span>Lendro prepares documents. It does not give lending or financial advice.</span>
 <span style="display: flex; flex-wrap: wrap; gap: 12px 24px"><a href="/numbers" style="color: #46515F">How the numbers are worked out</a><a href="mailto:hello@lendro.ai?subject=Custom%20solutions" style="color: #46515F">Custom solutions</a><a href="/#how" style="color: #46515F">Privacy</a><a href="/#how" style="color: #46515F">Terms</a><a href="mailto:hello@lendro.ai" style="color: #46515F">hello@lendro.ai</a></span>
 </div>

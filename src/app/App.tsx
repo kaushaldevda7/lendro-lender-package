@@ -3,7 +3,7 @@
  * Closing or reloading the page clears it.
  */
 
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { ReadFile } from "../forms/readFile";
 import { askPaid, askRefund, browserStore, clearHeld, held, hold, paidIdFrom, type Unlock } from "./held";
 import { EMPTY_FORM, SAMPLE_FORM, type LoanForm } from "./loanForm";
@@ -13,10 +13,9 @@ import { buildReview, type Changes } from "./review";
 import { ReviewStep } from "./ReviewStep";
 import { fromSavedText, toSavedText } from "./saved";
 import { send } from "./signal";
+import { STEPS, stepTitle, type Step } from "./steps";
 import { Upload, type LoadedFile } from "./Upload";
 
-const STEPS = ["Upload", "Review", "Loan", "Results"] as const;
-type Step = (typeof STEPS)[number];
 const SIGNAL = { Upload: "upload", Review: "review", Loan: "loan", Results: "results" } as const;
 
 function Header({ step, reached, go }: { step: Step; reached: number; go: (step: Step) => void }) {
@@ -26,7 +25,7 @@ function Header({ step, reached, go }: { step: Step; reached: number; go: (step:
         <a href="/" style="font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #0F1B2D; text-decoration: none">
           Lendro
         </a>
-        <ol style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; font-size: 14px">
+        <ol aria-label="Steps" style="margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; font-size: 14px">
           {STEPS.map((name, i) => (
             <li key={name} aria-current={name === step ? "step" : undefined}>
               {name === step ? (
@@ -83,6 +82,23 @@ export function App() {
     if (paidId) void askPaid(paidId).then(setUnlock);
   }, []);
 
+  // When the step changes, the tab's title names it and the keyboard's place moves to its heading. Without this the
+  // place is lost when the button that was pressed leaves the screen, and a screen reader says nothing.
+  const firstStep = useRef(true);
+  useEffect(() => {
+    document.title = stepTitle(step);
+    if (firstStep.current) {
+      firstStep.current = false;
+      return;
+    }
+    const heading = document.querySelector<HTMLElement>("main h1");
+    if (heading) {
+      heading.tabIndex = -1;
+      heading.focus({ preventScroll: true });
+    }
+    window.scrollTo(0, 0);
+  }, [step]);
+
   const deleteHeld = () => {
     clearHeld(browserStore());
     setIsHeld(false);
@@ -98,12 +114,11 @@ export function App() {
       send({ e: SIGNAL[next] });
     }
     setStep(next);
-    window.scrollTo(0, 0);
   };
 
   return (
     <div style="min-height: 100vh; background: #F6F7F8">
-      <div style="background: #0F1B2D; color: #FFFFFF; font-size: 14px; line-height: 1.5; text-align: center; padding: 10px 16px">
+      <div role="region" aria-label="Preview notice" style="background: #0F1B2D; color: #FFFFFF; font-size: 14px; line-height: 1.5; text-align: center; padding: 10px 16px">
         Preview. Payments here are in test mode: no real money is taken.
       </div>
       <Header step={step} reached={reached} go={go} />

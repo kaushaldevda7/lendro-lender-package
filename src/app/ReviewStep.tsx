@@ -2,7 +2,7 @@
  * Step 2, Review: every number the check uses, with where it was read from. Any number can be corrected or typed.
  */
 
-import { useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { isChanged, money, stillNeeded, typedAmount, valueOf, withChange, type Changes, type Group, type Review, type RowId } from "./review";
 import { BACK, CARD, INPUT, PRIMARY, PRIMARY_OFF, Problems } from "./ui";
 
@@ -20,6 +20,15 @@ export function ReviewStep(props: {
   const firstNeeded = stillNeeded(review, changes)[0];
   const [picked, setPicked] = useState<{ id: RowId; year: number } | null>(null);
   const [typed, setTyped] = useState<string | null>(null);
+  // Where the keyboard's place goes next: to the panel when a number is picked, back to that number afterwards.
+  // On a phone the panel sits below the whole list, so without this a tap on a number shows nothing.
+  const [move, setMove] = useState<{ to: "panel" | "cell"; n: number } | null>(null);
+  const panel = useRef<HTMLHeadingElement>(null);
+  const pickedCell = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (move?.to === "panel") panel.current?.focus();
+    if (move?.to === "cell") pickedCell.current?.focus();
+  }, [move]);
 
   if (review.rows.length === 0 || newest === undefined) {
     return (
@@ -45,6 +54,7 @@ export function ReviewStep(props: {
   const pick = (id: RowId, year: number) => {
     setPicked({ id, year });
     setTyped(null);
+    setMove({ to: "panel", n: (move?.n ?? 0) + 1 });
   };
   const type = (text: string) => {
     setTyped(text);
@@ -99,6 +109,7 @@ export function ReviewStep(props: {
                       return (
                         <button
                           key={year}
+                          ref={on ? pickedCell : null}
                           type="button"
                           aria-pressed={on}
                           aria-label={`${r.label}, ${year}: ${v === null ? "no number" : money(v)}${changed ? ", changed by you" : ""}`}
@@ -119,9 +130,15 @@ export function ReviewStep(props: {
           <div style="padding: 10px 20px; font-size: 13px; color: #5B6675">* Typed or changed by you.</div>
         </div>
 
-        <aside style={`flex: 1 1 320px; min-width: 0; ${CARD}; padding: 24px; display: flex; flex-direction: column; gap: 16px`}>
+        <aside
+          aria-label="The number you picked"
+          onKeyDown={(event) => {
+            if (event.key === "Escape") setMove({ to: "cell", n: (move?.n ?? 0) + 1 });
+          }}
+          style={`flex: 1 1 320px; min-width: 0; ${CARD}; padding: 24px; display: flex; flex-direction: column; gap: 16px`}
+        >
           <div style="font-size: 12px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: #46515F">{cell && cell.amount !== null ? "Where we found it" : "Type this number"}</div>
-          <h2 style="margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em">
+          <h2 ref={panel} tabIndex={-1} style="margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -0.01em; scroll-margin-top: 72px">
             {row.label}, {sel.year}
           </h2>
           {cell && cell.amount !== null ? (
@@ -148,13 +165,16 @@ export function ReviewStep(props: {
           )}
           <label style="display: flex; flex-direction: column; gap: 6px; font-size: 14px; font-weight: 600">
             Amount for {sel.year}
-            <input class="num" type="text" inputMode="decimal" value={boxText} onInput={(event) => type(event.currentTarget.value)} style={`${INPUT}; font-weight: 600; font-size: 17px`} />
+            <input class="num" type="text" inputMode="decimal" value={boxText} onInput={(event) => type(event.currentTarget.value)} aria-invalid={typedValue === undefined} aria-describedby="amount-help" style={`${INPUT}; font-weight: 600; font-size: 17px`} />
           </label>
           {typedValue === undefined ? (
-            <span style="font-size: 13px; line-height: 1.5; color: #8A1C1C; font-weight: 600">That is not a number. Use digits, such as 41,500.</span>
+            <span id="amount-help" role="alert" style="font-size: 13px; line-height: 1.5; color: #8A1C1C; font-weight: 600">That is not a number. Use digits, such as 41,500.</span>
           ) : (
-            <span style="font-size: 13px; line-height: 1.5; color: #5B6675">{cell && cell.amount !== null ? "Wrong? Type the right number. The package will show it as changed by you." : "The package will show it as typed by you."}</span>
+            <span id="amount-help" style="font-size: 13px; line-height: 1.5; color: #5B6675">{cell && cell.amount !== null ? "Wrong? Type the right number. The package will show it as changed by you." : "The package will show it as typed by you."}</span>
           )}
+          <div>
+            <button type="button" onClick={() => setMove({ to: "cell", n: (move?.n ?? 0) + 1 })} style={`${BACK}; font-size: 14px`}>Back to the list</button>
+          </div>
         </aside>
       </div>
 

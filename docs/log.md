@@ -2,6 +2,47 @@
 
 Newest entry first. One entry for every working session.
 
+## 14 December 2026, scheduled weekday session: test the privacy claim yourself, and the internet-off test now works
+
+The plan's build rules say the site publishes a one-page guide to testing the privacy claim (switch off the internet, or watch the browser's network panel) and the security policy the pages run under. This was the next task that needs nothing from KD. There were no open issues.
+
+**Found, by running the test the front page invites**
+
+- The front page said: "load this page, switch off your internet, and run the check. It still works." It did not. The part that reads a PDF was fetched only when the first file was added, so with the internet off every return was shown as "not a PDF, or it is damaged". A careful first-time user testing the main claim would have seen the tool fail.
+- The wording was also wrong on its own: the check is a second page, so it has to be opened before the internet goes off.
+- The counter answered a signal with an empty body on a "204" answer, which the web standard does not allow. The count was added before the answer either way. Whether Cloudflare minded was not checked; the local copy of the service refused it.
+
+**Finished**
+
+- The reader is started when the check opens and kept for every file (`startReader` in `src/app/openPdf.ts`). With the internet off, all four steps now finish with the made-up sample returns, both the kind saved with form fields and the kind printed as text.
+- New page at `/proof`, "See for yourself that your documents stay on your computer", linked from every footer and from the front page's privacy section: the two tests step by step, everything the site sends (the step count, and a payment reference if you buy), what is kept on the user's own computer, and the security policy in full. Plain HTML, no script.
+- The front page sentence now says what works: open the check, switch off your internet, then add your returns.
+- 16 new tests tie each statement on the page to the code (`src/app/proofPage.test.ts`): the policy shown is the one the service sends, the signals listed are the ones it accepts, the browser code calls the network in four known places, no cookie, no outside address. A new network call fails the test until the page says so. 306 tests pass.
+- `tools/offline_check.mjs` runs both tests in a real browser: internet off, then network watched. All pass: every request goes to Lendro's own address, and after the page opens the only things sent are the step signals. It is run from outside `npm run check`, like the accessibility checker.
+- The counter's empty answers are sent with no body.
+- Checked in a browser at desktop, phone and 320 pixels: no sideways scroll, the accessibility checker finds nothing on `/proof`, the front page or `/numbers`.
+
+**Limit**
+
+- Making a package still needs the connection: its code is fetched when asked for, and payment is on Stripe's page. The page says so.
+- `/proof` says the host, Cloudflare, sees the internet address of a request and that Lendro's count does not keep it. This sentence should be read by the lawyer with the Privacy page.
+- The log has no entry for 10 and 11 December, two weekdays. Why those check-ins left none is not known from here.
+
+**Still waiting for KD**
+
+- `STRIPE_KEY` in Cloudflare with four permissions (ninth session's entry of 8 December), then one test purchase and one test refund.
+- The legal drafts to the lawyer. Sample returns printed from real tax programs, from accountants.
+
+**Next**
+
+1. KD's test purchase and test refund.
+2. With no word from KD: the free calculators of Phase 5 (debt service coverage first), on the preview only.
+3. Phase 5 needs KD: the domain, the lawyer's review, the name check, the live Stripe key, and the yes to go live.
+
+**Question for KD**
+
+- Has KD stored `STRIPE_KEY` in Cloudflare, and did the test purchase deliver the package? Yes or no.
+
 ## 9 December 2026, scheduled weekday session: the check works with a keyboard, a screen reader and a small phone
 
 The plan's design rules say the site is usable by everyone (WCAG 2.2 AA: full keyboard use, labelled fields, readable contrast). No session had checked it. There were no open issues, and the rest of Phases 4 and 5 waits for KD.

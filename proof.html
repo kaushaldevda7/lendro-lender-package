@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>See for yourself that your documents stay on your computer - Lendro</title>
+    <style>
+      body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0F1B2D;background:#FFFFFF}
+      a{color:#0B6B4F}a:hover{color:#084F3A}
+      .num{font-variant-numeric:tabular-nums}
+      code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:14px}
+      main li{margin:6px 0}
+      @media (max-width: 600px){main{padding:24px 16px 56px !important}}
+      nav a,footer a{display:inline-flex;align-items:center;min-height:44px}
+      a:focus-visible,summary:focus-visible{outline:3px solid #0B6B4F;outline-offset:2px;border-radius:4px}
+    </style>
+  </head>
+  <body>
+<div role="region" aria-label="Preview notice" style="background: #0F1B2D; color: #FFFFFF; font-size: 14px; line-height: 1.5; text-align: center; padding: 10px 16px">Preview. The free check works. The full package cannot be bought yet.</div>
+<div style="background: #FFFFFF">
+<header style="max-width: 1120px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="/" style="font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #0F1B2D; text-decoration: none">Lendro</a>
+<nav style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; font-size: 15px">
+<a href="/#how" style="color: #0F1B2D; text-decoration: none">How it works</a>
+<a href="/#package" style="color: #0F1B2D; text-decoration: none">What you get</a>
+<a href="/#pricing" style="color: #0F1B2D; text-decoration: none">Pricing</a>
+<a href="/#questions" style="color: #0F1B2D; text-decoration: none">Questions</a>
+<a href="/check" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid #0F1B2D; border-radius: 8px; color: #0F1B2D; text-decoration: none; font-weight: 600">Check my file</a>
+</nav>
+</header>
+
+
+<main style="max-width: 760px; margin: 0 auto; padding: 32px 32px 72px">
+<h1 style="margin: 0; font-size: 36px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em">See for yourself that your documents stay on your computer</h1>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">Lendro says your tax returns and your numbers are never sent to us or to anyone else. You do not have to take our word for it. Here are two ways to test it, and the full list of what the site does send.</p>
+
+<h2 style="margin: 40px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">Test 1. Switch off your internet</h2>
+<ol style="margin: 12px 0 0; padding-left: 24px; font-size: 17px; line-height: 1.6; color: #2B3645">
+<li>Open <a href="/check">the check</a> and wait until the page is on your screen.</li>
+<li>Switch off your Wi-Fi, or pull out the network cable.</li>
+<li>Add your tax returns and go through all four steps.</li>
+</ol>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">Your returns are read and every number is worked out with no connection. Nothing can be sent, because there is nowhere to send it.</p>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">Two things need the connection back. The made-up sample files are fetched from Lendro when you press that button. The full package is paid for on Stripe's page, and its files are made on your computer after that.</p>
+
+<h2 style="margin: 40px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">Test 2. Watch what the page sends</h2>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">Every browser on a computer can show you each thing a page sends and fetches.</p>
+<ol style="margin: 12px 0 0; padding-left: 24px; font-size: 17px; line-height: 1.6; color: #2B3645">
+<li>Open <a href="/check">the check</a> in Chrome, Edge or Firefox.</li>
+<li>Press F12. On a Mac, press Option, Command and I together. Choose the tab named Network.</li>
+<li>Load the page again, then add your tax returns and go through the steps.</li>
+</ol>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">First you will see the page's own files arrive from Lendro. After that, as you add your returns and move through the steps, the only lines are short ones named <code>c</code>. Click one and open Payload, or Request in Firefox. This is all it holds:</p>
+<div style="margin: 16px 0 0; padding: 16px 20px; background: #F6F7F8; border: 1px solid #E3E6EA; border-radius: 10px; font-size: 16px; line-height: 1.7"><code class="sent">{"e":"review"}</code><br><code class="sent">{"e":"file_read","form":"1120-S","year":2025}</code></div>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">The first says someone reached the Review step. The second says a 2025 Form 1120-S was read. Your file, its name and your figures are in none of them.</p>
+
+<h2 style="margin: 40px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">Everything the site sends</h2>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645"><b>A count of steps.</b> One short signal when a step is reached or a file is read. It lets us see how many people start, where they stop and which forms fail. These are all the signals there are:</p>
+<ul style="margin: 12px 0 0; padding-left: 24px; font-size: 17px; line-height: 1.6; color: #2B3645">
+<li>A step was reached: <code>visit</code>, <code>upload</code>, <code>review</code>, <code>loan</code>, <code>results</code>, <code>price</code>.</li>
+<li>A file was read, or could not be read: <code>file_read</code>, <code>file_unreadable</code>, with the form (<code>1040</code>, <code>1120</code>, <code>1120-S</code>, <code>1065</code>, <code>K-1</code> or <code>other</code>) and a year.</li>
+</ul>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">Lendro's service refuses anything else. Each signal adds one to a count for the day. Nothing about you is kept with it. With your internet off, you are not counted at all.</p>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645"><b>A payment reference, if you buy.</b> You pay on Stripe's own page, so your card details go to Stripe and not to Lendro. When you come back, the page asks Lendro one question: was this payment made? It sends the reference Stripe gave the payment and nothing else. Asking for a refund sends the same reference.</p>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645"><b>That is all.</b> Lendro sets no cookies and loads no advertising or tracking code. Like every website, it is reached through a hosting company, which is Cloudflare, and a host sees the internet address a request comes from. Lendro's count does not keep it.</p>
+
+<h2 style="margin: 40px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">What is kept on your own computer</h2>
+<ul style="margin: 12px 0 0; padding-left: 24px; font-size: 17px; line-height: 1.6; color: #2B3645">
+<li>"Save this check" writes a small file to your computer, so you can open your check again. It goes where you save it and nowhere else.</li>
+<li>While you pay on Stripe's page, your numbers are held in this browser, so they are still there when you come back. They are held for 30 days at most and cleared when you download your package. "Delete them from this browser now" clears them at once.</li>
+</ul>
+
+<h2 style="margin: 40px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">The rule your browser enforces</h2>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">Every Lendro page arrives with a security policy. Your browser enforces it, not Lendro. It lets the page load code only from Lendro's own address and talk only to Lendro's own address. So no other company's script, font or tracker can run next to your tax return. This is the whole policy:</p>
+<pre id="policy" style="margin: 16px 0 0; padding: 16px 20px; background: #F6F7F8; border: 1px solid #E3E6EA; border-radius: 10px; line-height: 1.7; white-space: pre-wrap; overflow-wrap: anywhere">default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'</pre>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">To see it yourself, click the first line in the Network tab, named <code>check</code>, and look for <code>Content-Security-Policy</code> under Response Headers.</p>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">The policy stops the page talking to anyone but Lendro. What goes to Lendro is what the two tests above let you see.</p>
+
+<p style="margin: 40px 0 0"><a href="/check" style="display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; background: #0B6B4F; border-radius: 8px; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 17px">Check my file, free</a></p>
+</main>
+<footer style="border-top: 1px solid #E3E6EA">
+<div style="max-width: 1120px; margin: 0 auto; padding: 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; font-size: 14px; color: #46515F">
+<span>Lendro prepares documents. It does not give lending or financial advice.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 12px 24px"><a href="/numbers" style="color: #46515F">How the numbers are worked out</a><a href="/proof" style="color: #46515F">Test our privacy claim</a><a href="mailto:hello@lendro.ai?subject=Custom%20solutions" style="color: #46515F">Custom solutions</a><a href="/#how" style="color: #46515F">Privacy</a><a href="/#how" style="color: #46515F">Terms</a><a href="mailto:hello@lendro.ai" style="color: #46515F">hello@lendro.ai</a></span>
+</div>
+</footer>
+</div>
+  </body>
+</html>

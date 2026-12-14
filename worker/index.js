@@ -14,7 +14,7 @@ import { signalKey } from "./signal.js";
  * The page may load scripts, styles, images and its background worker only from Lendro's own address, and may
  * talk only to Lendro's own address. No outside script, font or tracker can run next to a tax return.
  */
-const SECURITY_HEADERS = {
+export const SECURITY_HEADERS = {
   "Content-Security-Policy":
     "default-src 'self'; script-src 'self'; worker-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
   "Referrer-Policy": "no-referrer",
@@ -23,7 +23,8 @@ const SECURITY_HEADERS = {
 };
 
 function respond(body, status, headers) {
-  return new Response(body, { status, headers: { ...SECURITY_HEADERS, ...headers } });
+  // An answer with nothing in it is sent with no body at all: the standard does not allow a body, even an empty one, with 204.
+  return new Response(body === "" ? null : body, { status, headers: { ...SECURITY_HEADERS, ...headers } });
 }
 
 export default {

@@ -63,7 +63,17 @@ Every page is put back to the form's real size before a rule reads it (`atFormSi
 
 ## Site pages
 
-`index.html` (front page), `check.html` (the tool, at `/check`) and `numbers.html` (how the numbers are worked out, at `/numbers`). The two pages that do not open a tax return are plain HTML with no script. The figures on `numbers.html` are tied to the engine by `src/engine/numbersPage.test.ts`.
+`index.html` (front page), `check.html` (the tool, at `/check`), `numbers.html` (how the numbers are worked out, at `/numbers`) and `proof.html` (how to test the privacy claim yourself, at `/proof`). The three pages that do not open a tax return are plain HTML with no script. The figures on `numbers.html` are tied to the engine by `src/engine/numbersPage.test.ts`.
+
+## The privacy claim, and how it is held
+
+`/proof` tells a user two ways to test that nothing of theirs is sent (internet off; the browser's network panel), lists everything the site does send, and shows the security policy. Each statement on it is tied to the code by `src/app/proofPage.test.ts`: the policy shown is the one `worker/index.js` sends, the signals listed are the ones `worker/signal.js` accepts, the browser code calls the network in four known places only, and no page names an outside address. A new network call, signal or cookie fails that test until the page says so too.
+
+`tools/offline_check.mjs` runs both tests in a real browser against the built pages, served by `tools/serve_dist.mjs` through the real service code. It needs Playwright from outside the repository, so it is not a dependency and not part of `npm run check`. Run it whenever the check's screens or its loading change:
+
+    npm run build && NODE_PATH=$(npm root -g) node tools/offline_check.mjs
+
+For the internet-off test to work, everything needed to read a return is fetched when the check opens: `startReader` in `src/app/openPdf.ts` starts pdf.js's background worker from `main.tsx` and keeps it for every file. The package code is still fetched only when a package is asked for, so making a package needs the connection.
 
 ## Usable by everyone
 

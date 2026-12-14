@@ -7,8 +7,8 @@ export default defineConfig({
     outDir: "dist",
     sourcemap: false,
     rollupOptions: {
-      // Two pages: the front page, and the check itself.
-      input: { index: "index.html", check: "check.html", numbers: "numbers.html" },
+      // The front page, the check itself, and the two plain pages that explain it.
+      input: { index: "index.html", check: "check.html", numbers: "numbers.html", proof: "proof.html" },
     },
   },
   test: {

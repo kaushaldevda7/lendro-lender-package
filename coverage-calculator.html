@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Debt service coverage calculator - Lendro</title>
+    <style>
+      body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0F1B2D;background:#FFFFFF}
+      a{color:#0B6B4F}a:hover{color:#084F3A}
+      .num{font-variant-numeric:tabular-nums}
+      summary{cursor:pointer;padding:10px 0;font-weight:600}
+      [hidden]{display:none !important}
+      label{display:block;font-size:15px;font-weight:600}
+      .hint{display:block;margin:4px 0 8px;font-size:14px;line-height:1.5;font-weight:400;color:#46515F}
+      input{min-height:48px;box-sizing:border-box;width:100%;padding:0 14px;border:1px solid #8B95A1;border-radius:8px;font:500 16px Inter,system-ui,sans-serif;color:#0F1B2D;background:#FFFFFF}
+      input[aria-invalid="true"]{border:2px solid #8A1C1C}
+      button{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+      .row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:20px}.row>div{flex:1 1 180px}
+      .line{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:10px 0;border-bottom:1px solid #EEF0F2;font-size:16px;line-height:1.5}
+      @media (max-width: 600px){main{padding:24px 16px 56px !important}}
+      nav a,footer a{display:inline-flex;align-items:center;min-height:44px}
+      a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #0B6B4F;outline-offset:2px;border-radius:4px}
+    </style>
+  </head>
+  <body>
+<div role="region" aria-label="Preview notice" style="background: #0F1B2D; color: #FFFFFF; font-size: 14px; line-height: 1.5; text-align: center; padding: 10px 16px">Preview. The free check works. The full package cannot be bought yet.</div>
+<div style="background: #FFFFFF">
+<header style="max-width: 1120px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="/" style="font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #0F1B2D; text-decoration: none">Lendro</a>
+<nav style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; font-size: 15px">
+<a href="/#how" style="color: #0F1B2D; text-decoration: none">How it works</a>
+<a href="/#package" style="color: #0F1B2D; text-decoration: none">What you get</a>
+<a href="/#pricing" style="color: #0F1B2D; text-decoration: none">Pricing</a>
+<a href="/#questions" style="color: #0F1B2D; text-decoration: none">Questions</a>
+<a href="/check" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid #0F1B2D; border-radius: 8px; color: #0F1B2D; text-decoration: none; font-weight: 600">Check my file</a>
+</nav>
+</header>
+
+
+<main style="max-width: 760px; margin: 0 auto; padding: 32px 32px 72px">
+<h1 style="margin: 0; font-size: 36px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em">Debt service coverage calculator</h1>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">See how many times your business's cash covers a year of loan payments, the way a lender works it out. Free, with no account. Nothing you type here is sent anywhere.</p>
+
+<noscript><p style="margin: 24px 0 0; padding: 16px 20px; background: #F6F7F8; border: 1px solid #E3E6EA; border-radius: 10px; font-size: 16px; line-height: 1.5">The calculator works inside your browser, so it needs JavaScript turned on. <a href="/numbers">How the numbers are worked out</a> shows the same sums step by step.</p></noscript>
+
+<form id="calculator" hidden novalidate style="margin: 24px 0 0; padding: 24px; border: 1px solid #DDE1E6; border-radius: 12px">
+<div>
+<label for="cash">Cash available for debt payments, for a year
+<span class="hint" id="cash-hint">Business income, plus depreciation, plus interest. For a loss, type a minus sign first.</span></label>
+<input id="cash" name="cash" inputmode="text" autocomplete="off" aria-describedby="cash-hint" class="num" />
+</div>
+<details style="margin: 8px 0 0; font-size: 15px">
+<summary>Work it out from your tax return</summary>
+<div class="row" style="padding: 4px 0 12px">
+<div><label for="income">Business income
+<span class="hint" id="income-hint">Form 1120-S or 1065, line "Ordinary business income". Schedule C, "Net profit".</span></label>
+<input id="income" inputmode="text" autocomplete="off" aria-describedby="income-hint" class="num" /></div>
+<div><label for="depreciation">Depreciation
+<span class="hint" id="depreciation-hint">The "Depreciation" line on the same page of the return.</span></label>
+<input id="depreciation" inputmode="decimal" autocomplete="off" aria-describedby="depreciation-hint" class="num" /></div>
+<div><label for="interest">Interest
+<span class="hint" id="interest-hint">The "Interest" line on the same page of the return.</span></label>
+<input id="interest" inputmode="decimal" autocomplete="off" aria-describedby="interest-hint" class="num" /></div>
+</div>
+<p style="margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: #46515F">When all three are filled, the box above is filled for you. Or let <a href="/check">the free check</a> read them from the return itself.</p>
+</details>
+
+<div class="row" style="margin: 20px 0 0">
+<div><label for="amount">Loan amount
+<span class="hint" id="amount-hint">In dollars.</span></label>
+<input id="amount" name="amount" inputmode="decimal" autocomplete="off" aria-describedby="amount-hint" class="num" /></div>
+<div><label for="rate">Interest rate
+<span class="hint" id="rate-hint">A year, as a percentage, such as 9.5.</span></label>
+<input id="rate" name="rate" inputmode="decimal" autocomplete="off" aria-describedby="rate-hint" class="num" /></div>
+<div><label for="term">Term
+<span class="hint" id="term-hint">In years.</span></label>
+<input id="term" name="term" inputmode="decimal" autocomplete="off" aria-describedby="term-hint" class="num" /></div>
+</div>
+
+<div style="margin: 20px 0 0">
+<label for="otherMonthly">Other business loan payments, for a month
+<span class="hint" id="other-hint">Business loans that stay in place after the new loan. Leave out any loan the new loan pays off. Leave empty if there are none.</span></label>
+<input id="otherMonthly" name="otherMonthly" inputmode="decimal" autocomplete="off" aria-describedby="other-hint" class="num" />
+</div>
+
+<ul id="problems" hidden role="alert" style="margin: 20px 0 0; padding: 12px 16px 12px 36px; background: #F6F7F8; border-radius: 8px; font-size: 15px; line-height: 1.6; font-weight: 600; color: #8A1C1C"></ul>
+
+<div style="margin: 24px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+<button type="submit" style="min-height: 52px; padding: 0 28px; background: #0B6B4F; color: #FFFFFF; border: 0; border-radius: 8px; font-weight: 600; font-size: 17px">Work it out</button>
+<button type="button" id="sample" style="min-height: 44px; padding: 0; background: transparent; border: 0; color: #46515F; font-weight: 500; font-size: 15px; text-decoration: underline">Try the sample numbers</button>
+</div>
+</form>
+
+<section id="result" hidden aria-live="polite" aria-labelledby="result-title" style="margin: 24px 0 0; padding: 24px; background: #F6F7F8; border: 1px solid #E3E6EA; border-radius: 12px">
+<h2 id="result-title" style="margin: 0; font-size: 14px; font-weight: 600; color: #46515F">Debt service coverage</h2>
+<div id="r-coverage" class="num" style="margin: 4px 0 0; font-size: 44px; font-weight: 700; letter-spacing: -0.02em"></div>
+<div id="r-status" style="font-size: 15px; line-height: 1.4; font-weight: 600"></div>
+<div style="margin: 16px 0 0" class="num">
+<div class="line"><span>The new loan's payment</span><strong id="r-monthly"></strong></div>
+<div class="line"><span>The new loan's payments</span><strong id="r-yearly"></strong></div>
+<div class="line" id="r-other-row"><span>Other business loan payments</span><strong id="r-other"></strong></div>
+<div class="line"><span>Cash available &divide; all payments for a year</span><strong id="r-sum"></strong></div>
+<div class="line"><span>Largest loan this cash supports at <span id="r-largest-bank-bar"></span></span><strong id="r-largest-bank"></strong></div>
+<div class="line" style="border-bottom: 0"><span>Largest loan at the SBA minimum</span><strong id="r-largest-sba"></strong></div>
+</div>
+<p style="margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: #46515F">The largest loans are at the rate and term you typed, rounded down to the nearest $10,000. A lender may set a higher bar, and looks at much more than coverage. Meeting a bar is not an approval.</p>
+</section>
+
+<h2 style="margin: 40px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">Read the numbers from your tax return instead</h2>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">This calculator uses what you type. The free check reads your tax returns on your own computer, shows each number beside the form line it came from, adds your household the way a lender does, and lists what a lender is likely to question. Your documents never leave your computer.</p>
+<p style="margin: 20px 0 0"><a href="/check" style="display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; background: #0B6B4F; border-radius: 8px; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 17px">Check my file, free</a></p>
+
+<h2 style="margin: 40px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">What the result is set against</h2>
+<div style="margin: 16px 0 0; border: 1px solid #E3E6EA; border-radius: 10px; overflow: hidden; font-size: 16px; line-height: 1.5">
+<div style="display: flex; gap: 16px; padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><span class="num" style="flex: 0 0 56px; font-weight: 700">1.15x</span><span>SBA's lowest business coverage on a standard 7(a) loan.</span></div>
+<div style="display: flex; gap: 16px; padding: 12px 20px; border-bottom: 1px solid #EEF0F2"><span class="num" style="flex: 0 0 56px; font-weight: 700">1.10x</span><span>SBA's lowest business coverage on a 7(a) Small loan, which is a loan of $350,000 or less.</span></div>
+<div style="display: flex; gap: 16px; padding: 12px 20px"><span class="num" style="flex: 0 0 56px; font-weight: 700">1.25x</span><span>A target many lenders ask for under their own policy. It is not an SBA rule.</span></div>
+</div>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">The SBA figures come from SBA SOP 50 10 8.1, effective 1 October 2026, last checked on 6 December 2026. They are for an existing business. A coverage of 1.00x means the cash just pays the loans, with nothing left over. <a href="/numbers">How the numbers are worked out</a> shows every step.</p>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">Lendro prepares documents. It does not give lending or financial advice, and it cannot tell you whether a lender will approve your loan.</p>
+</main>
+<footer style="border-top: 1px solid #E3E6EA">
+<div style="max-width: 1120px; margin: 0 auto; padding: 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; font-size: 14px; color: #46515F">
+<span>Lendro prepares documents. It does not give lending or financial advice.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 12px 24px"><a href="/coverage-calculator" style="color: #46515F">Coverage calculator</a><a href="/numbers" style="color: #46515F">How the numbers are worked out</a><a href="/proof" style="color: #46515F">Test our privacy claim</a><a href="mailto:hello@lendro.ai?subject=Custom%20solutions" style="color: #46515F">Custom solutions</a><a href="/#how" style="color: #46515F">Privacy</a><a href="/#how" style="color: #46515F">Terms</a><a href="mailto:hello@lendro.ai" style="color: #46515F">hello@lendro.ai</a></span>
+</div>
+</footer>
+</div>
+<script type="module" src="/src/calc/coveragePage.ts"></script>
+  </body>
+</html>

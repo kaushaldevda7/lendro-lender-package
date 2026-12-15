@@ -7,7 +7,7 @@ The plan's rule: the site is built to the WCAG 2.2 AA standard, with full keyboa
 - Each of the four steps has its own tab title with its place in the four, in the same words as the heading on the screen.
 - What a screen reader hears when files have been read, including each file that needs a look.
 - Each page names its language, has a title, lets a phone zoom, and shows where the keyboard is. Nothing takes the keyboard's outline away.
-- The front page, the numbers page and the privacy test page have one main part, one main heading and no skipped heading level.
+- The front page, the numbers page, the privacy test page and the coverage calculator have one main part, one main heading and no skipped heading level.
 - Every dark text colour used on the site reads at 4.5 to 1 or better on every light background used, and white reads on the button green and the dark bar.
 
 ## Checked in a browser when a screen changes
@@ -24,6 +24,8 @@ Last done on 9 December 2026, at desktop size, at phone size and at 320 pixels w
 4. No request goes to any outside address.
 
 ## Open
+
+- The coverage calculator (15 December 2026) was walked with the keyboard and at 320 pixels, and every box has a label, but the automatic checker has not been run on it yet.
 
 - Not yet tried with a real screen reader by a person who uses one. The checker and the keyboard walk do not replace that. It belongs with the five first-time users the plan asks for.
 - The accessibility statement is a launch page. The lawyer reads it with the other legal pages.

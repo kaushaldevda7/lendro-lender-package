@@ -2,6 +2,43 @@
 
 Newest entry first. One entry for every working session.
 
+## 15 December 2026, scheduled weekday session: the first free calculator, debt service coverage
+
+The plan's "Bringing volume" lists free calculators for debt service coverage, global cash flow and "how much can I borrow", each working in the browser and linking to the free check. The last entry named them as the next task that needs nothing from KD. There were no open issues. The plan does not say the product has launched.
+
+**Finished**
+
+- New page on the preview at `/coverage-calculator`, "Debt service coverage calculator", linked from the footer of every plain page. The user types the cash available for a year, the loan amount, rate and term, and any business loan payments that stay. It shows the coverage, where it stands against the SBA minimum for a loan of that size and the common bank target, the payment by month and by year, the sum itself, and the largest loan the cash supports at 1.25x and at the SBA minimum.
+- "Work it out from your tax return" takes three lines (business income, depreciation, interest), says where they are on the form, and fills the cash box. Beside it and under the result the page offers the free check, which reads the same numbers from the return itself.
+- The sums are the check's own: `src/calc/coverage.ts` calls `runCheck`, and the line under the figure is in the check's words. With the sample numbers it shows 1.60x, $12,940 a month and $1,280,000, the same as the check and `/numbers`.
+- An empty or wrong box is named and never counted as zero. A loss year is worked out, not refused. "Try the sample numbers" fills the made-up company's figures.
+- The page says "Nothing you type here is sent anywhere", and that is held by a test: the calculator's code has no network call, no step signal and no storage, and the form has nowhere to send to. So calculator visits are not counted at all for now.
+- 26 new tests (`src/calc/coverage.test.ts`): the answers against sums worked by hand, the bars on the page against `thresholds.ts`, every box labelled, none of the words the site never uses. 332 tests pass.
+- Checked in a real browser at desktop, phone and 320 pixels: no sideways scroll, no script error, three requests in all (the page and its two script files, all Lendro's own), and it still works with the internet switched off after the page has opened. Walked with the keyboard alone: every box and button is reached in reading order with the green outline, and Enter works it out. `tools/offline_check.mjs` still passes for the check.
+
+**Limit**
+
+- The automatic accessibility checker was not run on the new page: the session's safety settings stopped that step. The keyboard walk and the label test were done. The checker should be run on `/coverage-calculator` in the next session that can.
+- The tax-return hints name Form 1120-S, Form 1065 and Schedule C. A C corporation's own income tax is not taken off here; the check does that.
+- The page carries the same "noindex" line as the rest of the preview, so search engines do not see it until launch.
+- The log has no entry for 10 and 11 December (see the last entry).
+
+**Still waiting for KD**
+
+- `STRIPE_KEY` in Cloudflare with four permissions (ninth session's entry of 8 December), then one test purchase and one test refund.
+- The legal drafts to the lawyer. Sample returns printed from real tax programs, from accountants.
+
+**Next**
+
+1. KD's test purchase and test refund.
+2. With no word from KD: the second free calculator, "how much can I borrow", then global cash flow, on the preview only. Run the accessibility checker on the calculator pages.
+3. Phase 5 needs KD: the domain, the lawyer's review, the name check, the live Stripe key, and the yes to go live.
+
+**Questions for KD**
+
+- Has KD stored `STRIPE_KEY` in Cloudflare, and did the test purchase deliver the package? Yes or no.
+- May the calculator pages send the same anonymous "visit" signal as the check, so their visits are counted? The page's line would change to "the numbers you type are never sent". Yes or no.
+
 ## 14 December 2026, scheduled weekday session: test the privacy claim yourself, and the internet-off test now works
 
 The plan's build rules say the site publishes a one-page guide to testing the privacy claim (switch off the internet, or watch the browser's network panel) and the security policy the pages run under. This was the next task that needs nothing from KD. There were no open issues.

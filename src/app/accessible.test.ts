@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 import { spokenSummary } from "./describe";
 import { STEPS, stepHeading, stepTitle } from "./steps";
 
-const PAGES = ["index.html", "check.html", "numbers.html", "proof.html"];
+const PAGES = ["index.html", "check.html", "numbers.html", "proof.html", "coverage-calculator.html"];
 const SCREENS = readdirSync("src/app").filter((name) => name.endsWith(".tsx"));
 const read = (path: string) => readFileSync(path, "utf8");
 
@@ -58,7 +58,7 @@ describe("the bones of each page", () => {
     expect(page).not.toMatch(/user-scalable|maximum-scale/);
   });
 
-  it.each(["index.html", "numbers.html", "proof.html"])("%s has one main part, one main heading and no skipped heading level", (name) => {
+  it.each(["index.html", "numbers.html", "proof.html", "coverage-calculator.html"])("%s has one main part, one main heading and no skipped heading level", (name) => {
     const page = read(name);
     expect(page.match(/<main[\s>]/g)).toHaveLength(1);
     const levels = [...page.matchAll(/<h([1-6])[\s>]/g)].map((m) => Number(m[1]));

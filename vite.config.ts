@@ -7,8 +7,8 @@ export default defineConfig({
     outDir: "dist",
     sourcemap: false,
     rollupOptions: {
-      // The front page, the check itself, the two plain pages that explain it, and the free calculator.
-      input: { index: "index.html", check: "check.html", numbers: "numbers.html", proof: "proof.html", "coverage-calculator": "coverage-calculator.html" },
+      // The front page, the check itself, the two plain pages that explain it, and the two free calculators.
+      input: { index: "index.html", check: "check.html", numbers: "numbers.html", proof: "proof.html", "coverage-calculator": "coverage-calculator.html", "how-much-can-i-borrow": "how-much-can-i-borrow.html" },
     },
   },
   test: {

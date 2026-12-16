@@ -52,7 +52,7 @@ export interface CalculatorResult {
 export const SAMPLE: CalculatorForm = { cash: "248,500", amount: "1,000,000", rate: "9.5", term: "10", otherMonthly: "" };
 
 /** A typed amount that must be zero or more. Undefined when the box does not hold one. */
-function notNegative(text: string): number | undefined {
+export function notNegative(text: string): number | undefined {
   const value = typedAmount(text);
   return value === null || value === undefined || value < 0 ? undefined : value;
 }

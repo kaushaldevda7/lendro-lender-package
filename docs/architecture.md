@@ -65,7 +65,11 @@ Every page is put back to the form's real size before a rule reads it (`atFormSi
 
 `index.html` (front page), `check.html` (the tool, at `/check`), `numbers.html` (how the numbers are worked out, at `/numbers`) and `proof.html` (how to test the privacy claim yourself, at `/proof`). The three pages that do not open a tax return are plain HTML with no script.
 
-`coverage-calculator.html` (the free debt service coverage calculator, at `/coverage-calculator`) is the first of the plan's free calculators. It runs one small script of Lendro's own, `src/calc/coveragePage.ts`; the sums are in `src/calc/coverage.ts`, which calls the check's own `runCheck`, so the calculator and the check cannot give two answers. It sends nothing, not even a step signal, and keeps nothing: `src/calc/coverage.test.ts` fails if its code gains a network call or storage. No new dependency. The figures on `numbers.html` are tied to the engine by `src/engine/numbersPage.test.ts`.
+`coverage-calculator.html` (the free debt service coverage calculator, at `/coverage-calculator`) is the first of the plan's free calculators. It runs one small script of Lendro's own, `src/calc/coveragePage.ts`; the sums are in `src/calc/coverage.ts`, which calls the check's own `runCheck`, so the calculator and the check cannot give two answers. It sends nothing, not even a step signal, and keeps nothing: `src/calc/coverage.test.ts` fails if its code gains a network call or storage. No new dependency.
+
+`how-much-can-i-borrow.html` (the second free calculator, at `/how-much-can-i-borrow`) starts from the cash and gives the largest loan it supports at the common bank target and at the SBA minimum. Its script is `src/calc/borrowPage.ts` and its sums are in `src/calc/borrow.ts`, which also calls `runCheck`: the largest loans are the check's own, and `src/calc/borrow.test.ts` holds that typing the answer into the coverage calculator meets the bar and $10,000 more does not. The same test follows every file the two calculators' scripts load, import by import, and fails if any of them gains a network call, storage or a background worker. No new dependency.
+
+The figures on `numbers.html` are tied to the engine by `src/engine/numbersPage.test.ts`.
 
 ## The privacy claim, and how it is held
 

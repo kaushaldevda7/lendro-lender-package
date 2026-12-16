@@ -22,15 +22,15 @@ let asked = false;
 function show(moveToProblem: boolean): void {
   const form = readForm();
   const found = problems(form);
-  const list = part("problems");
-  list.replaceChildren(
+  // The list sits inside the part that is said aloud, so a screen reader still hears it as a list.
+  part("problem-list").replaceChildren(
     ...found.map((problem) => {
       const item = document.createElement("li");
       item.textContent = problem.text;
       return item;
     }),
   );
-  list.hidden = found.length === 0;
+  part("problems").hidden = found.length === 0;
   for (const field of FIELDS) {
     if (found.some((problem) => problem.field === field)) box(field).setAttribute("aria-invalid", "true");
     else box(field).removeAttribute("aria-invalid");

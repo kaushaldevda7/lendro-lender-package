@@ -2,6 +2,44 @@
 
 Newest entry first. One entry for every working session.
 
+## 16 December 2026, scheduled weekday session: the second free calculator, "how much can I borrow"
+
+The last entry named this as the next task that needs nothing from KD. There were no open issues. The plan does not say the product has launched, and shows no new answer from KD.
+
+**Finished**
+
+- New page on the preview at `/how-much-can-i-borrow`, "How much can my business borrow?", linked from the footer of every plain page and from the coverage calculator, which it links back to. The user types the cash available for a year, the rate and term they expect, and any business loan payments that stay. It shows the largest loan that keeps coverage at 1.25x with its monthly payment, the sum behind it (cash divided by 1.25, less the other loans, left for the new loan), and the largest loan at the SBA minimum with its payment.
+- SBA's two bars are handled as the check handles them: 1.10x reaches only loans of $350,000 or less, and a larger loan is sized to 1.15x. The page names the bar that was used.
+- The sums are the check's own: `src/calc/borrow.ts` calls `runCheck`. With the sample numbers it shows $1,280,000, the same as the check, `/numbers` and the coverage calculator, and $1,390,000 at the SBA minimum.
+- When the cash supports no new loan (a loss year, or other loans that already take it) the page says so and shows no loan; room for less than $10,000 is not rounded up. An empty or wrong box is named and never counted as zero. "Work it out from your tax return" and "Try the sample numbers" work as on the first calculator.
+- The page says the figure is "the most the cash flow supports, not an amount to borrow", and that meeting a bar is not an approval.
+- The page says "Nothing you type here is sent anywhere", held by a test as before. A new test follows every file the two calculators load, import by import, and fails if any of them gains a network call, storage or a background worker. Calculator visits are still not counted.
+- The automatic accessibility checker, owed from yesterday, was run on both calculators at desktop and phone size, with the boxes empty, with the list of what is missing, and with a result. It found one thing, on both pages: the list of what is missing was itself marked as the part to say aloud, so a screen reader no longer heard it as a list. Fixed on both, with a test. The checker now finds nothing.
+- 35 new tests, most in `src/calc/borrow.test.ts`: the answers against sums worked by hand, against the check, and against the coverage calculator (the largest loan meets the bar, $10,000 more does not). 367 tests pass.
+- Checked in a real browser at desktop, phone and 320 pixels: no sideways scroll, no script error, four requests in all (the page and three script files, all Lendro's own), and it works with the internet switched off after the page has opened. Keyboard alone: every box and button in reading order, and Enter works it out. `tools/offline_check.mjs` still passes for the check.
+
+**Limit**
+
+- Both calculators now load three small script files, not two: the build shares the sums between them. All are Lendro's own.
+- The calculator sizes the loan on one year of business cash only. It leaves out the household and the 1.0x test with the owners included; the check does those. The page says a lender looks at much more than coverage.
+- The page carries the preview's "noindex" line, so search engines do not see it until launch.
+
+**Still waiting for KD**
+
+- `STRIPE_KEY` in Cloudflare with four permissions (ninth session's entry of 8 December), then one test purchase and one test refund.
+- The legal drafts to the lawyer. Sample returns printed from real tax programs, from accountants.
+
+**Next**
+
+1. KD's test purchase and test refund.
+2. With no word from KD: the third free calculator, global cash flow, on the preview only. Then the first guide as a draft for KD.
+3. Phase 5 needs KD: the domain, the lawyer's review, the name check, the live Stripe key, and the yes to go live.
+
+**Questions for KD**
+
+- Has KD stored `STRIPE_KEY` in Cloudflare, and did the test purchase deliver the package? Yes or no.
+- May the calculator pages send the same anonymous "visit" signal as the check, so their visits are counted? The page's line would change to "the numbers you type are never sent". Yes or no.
+
 ## 15 December 2026, scheduled weekday session: the first free calculator, debt service coverage
 
 The plan's "Bringing volume" lists free calculators for debt service coverage, global cash flow and "how much can I borrow", each working in the browser and linking to the free check. The last entry named them as the next task that needs nothing from KD. There were no open issues. The plan does not say the product has launched.

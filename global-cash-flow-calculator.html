@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Global cash flow calculator, free - Lendro</title>
+    <style>
+      body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#0F1B2D;background:#FFFFFF}
+      a{color:#0B6B4F}a:hover{color:#084F3A}
+      .num{font-variant-numeric:tabular-nums}
+      summary{cursor:pointer;padding:10px 0;font-weight:600}
+      [hidden]{display:none !important}
+      label{display:block;font-size:15px;font-weight:600}
+      .hint{display:block;margin:4px 0 8px;font-size:14px;line-height:1.5;font-weight:400;color:#46515F}
+      input{min-height:48px;box-sizing:border-box;width:100%;padding:0 14px;border:1px solid #8B95A1;border-radius:8px;font:500 16px Inter,system-ui,sans-serif;color:#0F1B2D;background:#FFFFFF}
+      input[aria-invalid="true"]{border:2px solid #8A1C1C}
+      button{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;cursor:pointer}
+      .row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:20px}.row>div{flex:1 1 180px}
+      .line{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 16px;padding:10px 0;border-bottom:1px solid #EEF0F2;font-size:16px;line-height:1.5}
+      @media (max-width: 600px){main{padding:24px 16px 56px !important}}
+      nav a,footer a{display:inline-flex;align-items:center;min-height:44px}
+      a:focus-visible,summary:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid #0B6B4F;outline-offset:2px;border-radius:4px}
+    </style>
+  </head>
+  <body>
+<div role="region" aria-label="Preview notice" style="background: #0F1B2D; color: #FFFFFF; font-size: 14px; line-height: 1.5; text-align: center; padding: 10px 16px">Preview. The free check works. The full package cannot be bought yet.</div>
+<div style="background: #FFFFFF">
+<header style="max-width: 1120px; margin: 0 auto; padding: 24px 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+<a href="/" style="font-size: 20px; font-weight: 700; letter-spacing: -0.02em; color: #0F1B2D; text-decoration: none">Lendro</a>
+<nav style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; font-size: 15px">
+<a href="/#how" style="color: #0F1B2D; text-decoration: none">How it works</a>
+<a href="/#package" style="color: #0F1B2D; text-decoration: none">What you get</a>
+<a href="/#pricing" style="color: #0F1B2D; text-decoration: none">Pricing</a>
+<a href="/#questions" style="color: #0F1B2D; text-decoration: none">Questions</a>
+<a href="/check" style="display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border: 1px solid #0F1B2D; border-radius: 8px; color: #0F1B2D; text-decoration: none; font-weight: 600">Check my file</a>
+</nav>
+</header>
+
+
+<main style="max-width: 760px; margin: 0 auto; padding: 32px 32px 72px">
+<h1 style="margin: 0; font-size: 36px; line-height: 1.15; font-weight: 700; letter-spacing: -0.02em">Global cash flow calculator</h1>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">See whether your business and your household together cover every loan payment, the way a lender adds them up. Free, with no account. Nothing you type here is sent anywhere.</p>
+
+<noscript><p style="margin: 24px 0 0; padding: 16px 20px; background: #F6F7F8; border: 1px solid #E3E6EA; border-radius: 10px; font-size: 16px; line-height: 1.5">The calculator works inside your browser, so it needs JavaScript turned on. <a href="/numbers">How the numbers are worked out</a> shows the same sums step by step.</p></noscript>
+
+<form id="calculator" hidden novalidate style="margin: 24px 0 0; padding: 24px; border: 1px solid #DDE1E6; border-radius: 12px">
+<fieldset style="margin: 0; padding: 0; border: 0; min-width: 0">
+<legend style="padding: 0; font-size: 18px; font-weight: 700">The business</legend>
+<div style="margin: 16px 0 0">
+<label for="cash">Cash available for debt payments, for a year
+<span class="hint" id="cash-hint">Business income, plus depreciation, plus interest. For a loss, type a minus sign first.</span></label>
+<input id="cash" name="cash" inputmode="text" autocomplete="off" aria-describedby="cash-hint" class="num" />
+</div>
+<details style="margin: 8px 0 0; font-size: 15px">
+<summary>Work it out from your tax return</summary>
+<div class="row" style="padding: 4px 0 12px">
+<div><label for="income">Business income
+<span class="hint" id="income-hint">Form 1120-S or 1065, line "Ordinary business income". Schedule C, "Net profit".</span></label>
+<input id="income" inputmode="text" autocomplete="off" aria-describedby="income-hint" class="num" /></div>
+<div><label for="depreciation">Depreciation
+<span class="hint" id="depreciation-hint">The "Depreciation" line on the same page of the return.</span></label>
+<input id="depreciation" inputmode="decimal" autocomplete="off" aria-describedby="depreciation-hint" class="num" /></div>
+<div><label for="interest">Interest
+<span class="hint" id="interest-hint">The "Interest" line on the same page of the return.</span></label>
+<input id="interest" inputmode="decimal" autocomplete="off" aria-describedby="interest-hint" class="num" /></div>
+</div>
+<p style="margin: 0 0 8px; font-size: 14px; line-height: 1.5; color: #46515F">When all three are filled, the box above is filled for you. Or let <a href="/check">the free check</a> read them from the return itself.</p>
+</details>
+<div style="margin: 20px 0 0">
+<label for="otherMonthly">Other business loan payments, for a month
+<span class="hint" id="otherMonthly-hint">Business loans that stay in place after the new loan. Leave out any loan the new loan pays off. Leave empty if there are none.</span></label>
+<input id="otherMonthly" name="otherMonthly" inputmode="decimal" autocomplete="off" aria-describedby="otherMonthly-hint" class="num" />
+</div>
+</fieldset>
+
+<fieldset style="margin: 32px 0 0; padding: 0; border: 0; min-width: 0">
+<legend style="padding: 0; font-size: 18px; font-weight: 700">The new loan</legend>
+<div class="row" style="margin: 16px 0 0">
+<div><label for="amount">Loan amount
+<span class="hint" id="amount-hint">In dollars.</span></label>
+<input id="amount" name="amount" inputmode="decimal" autocomplete="off" aria-describedby="amount-hint" class="num" /></div>
+<div><label for="rate">Interest rate
+<span class="hint" id="rate-hint">A year, as a percentage, such as 9.5.</span></label>
+<input id="rate" name="rate" inputmode="decimal" autocomplete="off" aria-describedby="rate-hint" class="num" /></div>
+<div><label for="term">Term
+<span class="hint" id="term-hint">In years.</span></label>
+<input id="term" name="term" inputmode="decimal" autocomplete="off" aria-describedby="term-hint" class="num" /></div>
+</div>
+</fieldset>
+
+<fieldset style="margin: 32px 0 0; padding: 0; border: 0; min-width: 0">
+<legend style="padding: 0; font-size: 18px; font-weight: 700">The owner's household</legend>
+<div class="row" style="margin: 16px 0 0">
+<div><label for="wages">Wages from the business, for a year
+<span class="hint" id="wages-hint">Form 1120-S, "Compensation of officers". Form 1065, "Guaranteed payments to partners". Type 0 if there are none.</span></label>
+<input id="wages" name="wages" inputmode="decimal" autocomplete="off" aria-describedby="wages-hint" class="num" /></div>
+<div><label for="tax">Personal income tax, for a year
+<span class="hint" id="tax-hint">Form 1040, "This is your total tax". Type 0 if there was none.</span></label>
+<input id="tax" name="tax" inputmode="decimal" autocomplete="off" aria-describedby="tax-hint" class="num" /></div>
+</div>
+<div class="row" style="margin: 20px 0 0">
+<div><label for="living">Household living costs, for a year
+<span class="hint" id="living-hint">Your own estimate of what the household spends: rent, food, insurance and the rest. Leave out loan payments.</span></label>
+<input id="living" name="living" inputmode="decimal" autocomplete="off" aria-describedby="living-hint" class="num" /></div>
+<div><label for="householdMonthly">Household loan payments, for a month
+<span class="hint" id="householdMonthly-hint">A mortgage, a car loan and other loans in your own name. Leave empty if there are none.</span></label>
+<input id="householdMonthly" name="householdMonthly" inputmode="decimal" autocomplete="off" aria-describedby="householdMonthly-hint" class="num" /></div>
+</div>
+</fieldset>
+
+<details id="second" style="margin: 24px 0 0; font-size: 15px">
+<summary>Own another business?</summary>
+<p style="margin: 0 0 12px; font-size: 14px; line-height: 1.5; color: #46515F">A lender counts another business when an owner holds 20% or more of it. Leave both boxes empty if there is none.</p>
+<div class="row" style="padding: 0 0 12px">
+<div><label for="secondCash">Its cash available for debt payments, for a year
+<span class="hint" id="secondCash-hint">Worked out the same way: its income, plus depreciation, plus interest. For a loss, type a minus sign first.</span></label>
+<input id="secondCash" name="secondCash" inputmode="text" autocomplete="off" aria-describedby="secondCash-hint" class="num" /></div>
+<div><label for="secondMonthly">Its loan payments, for a month
+<span class="hint" id="secondMonthly-hint">Leave empty if it has none.</span></label>
+<input id="secondMonthly" name="secondMonthly" inputmode="decimal" autocomplete="off" aria-describedby="secondMonthly-hint" class="num" /></div>
+</div>
+</details>
+
+<div id="problems" hidden role="alert" style="margin: 20px 0 0; padding: 12px 16px; background: #F6F7F8; border-radius: 8px; font-size: 15px; line-height: 1.6; font-weight: 600; color: #8A1C1C"><ul id="problem-list" style="margin: 0; padding: 0 0 0 20px"></ul></div>
+
+<div style="margin: 24px 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px">
+<button type="submit" style="min-height: 52px; padding: 0 28px; background: #0B6B4F; color: #FFFFFF; border: 0; border-radius: 8px; font-weight: 600; font-size: 17px">Work it out</button>
+<button type="button" id="sample" style="min-height: 44px; padding: 0; background: transparent; border: 0; color: #46515F; font-weight: 500; font-size: 15px; text-decoration: underline">Try the sample numbers</button>
+</div>
+</form>
+
+<section id="result" hidden aria-live="polite" aria-labelledby="result-title" style="margin: 24px 0 0; padding: 24px; background: #F6F7F8; border: 1px solid #E3E6EA; border-radius: 12px">
+<h2 id="result-title" style="margin: 0; font-size: 14px; font-weight: 600; color: #46515F">Global coverage</h2>
+<div id="r-coverage" class="num" style="margin: 4px 0 0; font-size: 44px; font-weight: 700; letter-spacing: -0.02em"></div>
+<div id="r-status" style="font-size: 15px; line-height: 1.4; font-weight: 600"></div>
+<h3 style="margin: 20px 0 0; font-size: 15px; font-weight: 700">The cash, for a year</h3>
+<div class="num">
+<div class="line"><span>The business's cash available</span><strong id="r-cash"></strong></div>
+<div class="line"><span>Plus wages from the business</span><strong id="r-wages"></strong></div>
+<div class="line"><span>Less personal income tax</span><strong id="r-tax"></strong></div>
+<div class="line"><span>Less household living costs</span><strong id="r-living"></strong></div>
+<div class="line" id="r-second-cash-row"><span>Plus the other business's cash</span><strong id="r-second-cash"></strong></div>
+<div class="line" style="border-bottom: 0"><span>Cash with the household included</span><strong id="r-global-cash"></strong></div>
+</div>
+<h3 style="margin: 20px 0 0; font-size: 15px; font-weight: 700">The payments</h3>
+<div class="num">
+<div class="line"><span>The new loan, at <span id="r-new-monthly"></span> a month</span><strong id="r-new"></strong></div>
+<div class="line" id="r-other-row"><span>Other business loans</span><strong id="r-other"></strong></div>
+<div class="line" id="r-household-row"><span>Household loans</span><strong id="r-household"></strong></div>
+<div class="line" id="r-second-row"><span>The other business's loans</span><strong id="r-second"></strong></div>
+<div class="line"><span>All payments</span><strong id="r-all"></strong></div>
+<div class="line"><span>Cash &divide; all payments</span><strong id="r-sum"></strong></div>
+<div class="line" style="border-bottom: 0"><span>The business on its own, without the household</span><strong id="r-business"></strong></div>
+</div>
+<p style="margin: 12px 0 0; font-size: 14px; line-height: 1.5; color: #46515F">This is one year, on the numbers you typed. A lender works it out for each of the last three years, may count your household differently, and looks at much more than coverage. Meeting a bar is not an approval.</p>
+</section>
+
+<p style="margin: 20px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">For the business on its own, the <a href="/coverage-calculator">coverage calculator</a> sets it against the SBA minimum and the common bank target, and <a href="/how-much-can-i-borrow">How much can I borrow</a> works out the largest loan.</p>
+
+<h2 style="margin: 40px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">Read the numbers from your tax returns instead</h2>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">This calculator uses what you type, for one year. The free check reads your business and personal tax returns on your own computer, shows each number beside the form line it came from, works out all three years, and lists what a lender is likely to question. Your documents never leave your computer.</p>
+<p style="margin: 20px 0 0"><a href="/check" style="display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 28px; background: #0B6B4F; border-radius: 8px; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 17px">Check my file, free</a></p>
+
+<h2 style="margin: 40px 0 0; font-size: 24px; font-weight: 700; letter-spacing: -0.01em">What global cash flow means</h2>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">A lender looks at the business and its owners as one. The owner's wages from the business are added to the business's cash. Personal income tax and household living costs are taken off. Household loan payments, such as a mortgage and a car loan, are added to the business's loan payments. If an owner holds 20% or more of another business, its cash and its loan payments are counted too.</p>
+<div style="margin: 16px 0 0; border: 1px solid #E3E6EA; border-radius: 10px; overflow: hidden; font-size: 16px; line-height: 1.5">
+<div style="display: flex; gap: 16px; padding: 12px 20px"><span class="num" style="flex: 0 0 56px; font-weight: 700">1.00x</span><span>SBA's lowest coverage with the owners and their other businesses included. At 1.00x the cash just pays the loans, with nothing left over.</span></div>
+</div>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">The figure comes from SBA SOP 50 10 8.1, effective 1 October 2026, last checked on 6 December 2026. It is for an existing business. A lender may set a higher bar under its own policy. <a href="/numbers">How the numbers are worked out</a> shows every step.</p>
+<p style="margin: 12px 0 0; font-size: 17px; line-height: 1.6; color: #2B3645">Lendro prepares documents. It does not give lending or financial advice, and it cannot tell you whether a lender will approve your loan.</p>
+</main>
+<footer style="border-top: 1px solid #E3E6EA">
+<div style="max-width: 1120px; margin: 0 auto; padding: 32px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; font-size: 14px; color: #46515F">
+<span>Lendro prepares documents. It does not give lending or financial advice.</span>
+<span style="display: flex; flex-wrap: wrap; gap: 12px 24px"><a href="/coverage-calculator" style="color: #46515F">Coverage calculator</a><a href="/how-much-can-i-borrow" style="color: #46515F">How much can I borrow</a><a href="/global-cash-flow-calculator" style="color: #46515F">Global cash flow calculator</a><a href="/numbers" style="color: #46515F">How the numbers are worked out</a><a href="/proof" style="color: #46515F">Test our privacy claim</a><a href="mailto:hello@lendro.ai?subject=Custom%20solutions" style="color: #46515F">Custom solutions</a><a href="/#how" style="color: #46515F">Privacy</a><a href="/#how" style="color: #46515F">Terms</a><a href="mailto:hello@lendro.ai" style="color: #46515F">hello@lendro.ai</a></span>
+</div>
+</footer>
+</div>
+<script type="module" src="/src/calc/globalPage.ts"></script>
+  </body>
+</html>

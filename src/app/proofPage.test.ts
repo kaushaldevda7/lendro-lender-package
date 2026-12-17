@@ -112,7 +112,7 @@ describe("what the code can send", () => {
   });
 
   it("no page loads a script, style, font or picture from an outside address", () => {
-    for (const name of [...PLAIN_PAGES, "check.html", "coverage-calculator.html", "how-much-can-i-borrow.html"]) {
+    for (const name of [...PLAIN_PAGES, "check.html", "coverage-calculator.html", "how-much-can-i-borrow.html", "global-cash-flow-calculator.html"]) {
       expect(read(name), name).not.toMatch(/(src|srcset)="(https?:)?\/\/|<link[^>]+href="(https?:)?\/\/|@import|url\((["']?)(https?:)?\/\//);
     }
   });
@@ -129,7 +129,7 @@ describe("the check goes on working with the internet switched off", () => {
   });
 
   it("every plain page links to the page that says how to test it", () => {
-    for (const name of [...PLAIN_PAGES, "coverage-calculator.html", "how-much-can-i-borrow.html"]) expect(read(name), name).toContain('<a href="/proof"');
+    for (const name of [...PLAIN_PAGES, "coverage-calculator.html", "how-much-can-i-borrow.html", "global-cash-flow-calculator.html"]) expect(read(name), name).toContain('<a href="/proof"');
   });
 
   it("the front page tells the test the way it works: open the check first, then switch off", () => {

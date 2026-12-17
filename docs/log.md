@@ -2,6 +2,43 @@
 
 Newest entry first. One entry for every working session.
 
+## 17 December 2026, scheduled weekday session: the third free calculator, global cash flow
+
+The last entry named this as the next task that needs nothing from KD. There were no open issues. The plan does not say the product has launched, and shows no new answer from KD.
+
+**Finished**
+
+- New page on the preview at `/global-cash-flow-calculator`, "Global cash flow calculator", linked from the footer of every plain page, from the other two calculators and from the global coverage part of `/numbers`. It links back to both calculators and to the free check.
+- The user types the business's cash for a year, the new loan, the wages the owners take, personal income tax, household living costs, and any household loan payments, other business loans or other business. It shows global coverage, where it stands against SBA's 1.00x with the owners included, every row of the sum (cash, plus wages, less tax, less living costs; each kind of payment), and the business on its own beside it.
+- The sums are the check's own: `src/calc/global.ts` calls `runCheck`. With the sample numbers it shows 1.40x ($272,000 ÷ $193,677), the figure of the approved design and of `/numbers`, and 1.60x for the business alone.
+- Wages, tax and living costs must be typed, and 0 is an answer: none is taken as zero when empty, and no living cost figure is filled in for the user. Loan payments of another business are not counted unless its cash is typed; the box is named instead. A loss year is worked out, not refused.
+- The page says the figure is one year on typed numbers, that a lender works out three years and may count the household differently, and that meeting a bar is not an approval. It shows one bar only, SBA's 1.00x; no bank target is shown for global coverage because `thresholds.ts` holds none.
+- The page says "Nothing you type here is sent anywhere", held by tests as on the other two: no network call, storage or background worker in any file its script loads. Calculator visits are still not counted.
+- 43 new tests in `src/calc/global.test.ts`. 410 tests pass.
+- Checked in a real browser at desktop, phone and 320 pixels: no sideways scroll, no script error, four requests in all (the page and three script files, all Lendro's own), and the result follows the boxes with the internet switched off. Keyboard alone: every box and button in reading order, Enter works it out, and a problem in the closed "Own another business?" part opens it and takes the keyboard there. The automatic accessibility checker was run empty, with the list of what is missing, with a result and with another business, at all three sizes: it finds nothing.
+
+**Limit**
+
+- One year only, and the household is what the user types. The check reads three years from the returns.
+- The wage hint names Form 1120-S and Form 1065. A Schedule C owner types 0; the check's "household wages" for a sole proprietor are not asked for here.
+- The page carries the preview's "noindex" line, so search engines do not see it until launch.
+
+**Still waiting for KD**
+
+- `STRIPE_KEY` in Cloudflare with four permissions (ninth session's entry of 8 December), then one test purchase and one test refund.
+- The legal drafts to the lawyer. Sample returns printed from real tax programs, from accountants.
+
+**Next**
+
+1. KD's test purchase and test refund.
+2. With no word from KD: the first guide as a draft for KD ("what lenders look for in a tax return", built on the SBA rule text and the form lines). It is not put on the site until KD approves it.
+3. Phase 5 needs KD: the domain, the lawyer's review, the name check, the live Stripe key, and the yes to go live.
+
+**Questions for KD**
+
+- Has KD stored `STRIPE_KEY` in Cloudflare, and did the test purchase deliver the package? Yes or no.
+- May the calculator pages send the same anonymous "visit" signal as the check, so their visits are counted? The page's line would change to "the numbers you type are never sent". Yes or no.
+
 ## 16 December 2026, scheduled weekday session: the second free calculator, "how much can I borrow"
 
 The last entry named this as the next task that needs nothing from KD. There were no open issues. The plan does not say the product has launched, and shows no new answer from KD.

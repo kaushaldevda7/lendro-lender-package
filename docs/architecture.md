@@ -69,6 +69,8 @@ Every page is put back to the form's real size before a rule reads it (`atFormSi
 
 `how-much-can-i-borrow.html` (the second free calculator, at `/how-much-can-i-borrow`) starts from the cash and gives the largest loan it supports at the common bank target and at the SBA minimum. Its script is `src/calc/borrowPage.ts` and its sums are in `src/calc/borrow.ts`, which also calls `runCheck`: the largest loans are the check's own, and `src/calc/borrow.test.ts` holds that typing the answer into the coverage calculator meets the bar and $10,000 more does not. The same test follows every file the two calculators' scripts load, import by import, and fails if any of them gains a network call, storage or a background worker. No new dependency.
 
+`global-cash-flow-calculator.html` (the third free calculator, at `/global-cash-flow-calculator`) adds the owner's household to the business: wages added, personal income tax and living costs taken off, household loan payments and any other business counted. Its script is `src/calc/globalPage.ts` and its sums are in `src/calc/global.ts`, which calls `runCheck` and the engine's own `globalCashAvailable`: the figure is the check's own, and `src/calc/global.test.ts` holds it against sums worked by hand, the check, the coverage calculator and the sum printed on `numbers.html`. Wages, tax and living costs must be typed (0 is an answer); they are never taken as zero. The same test follows every file its script loads and fails on a network call, storage or a background worker. No new dependency.
+
 The figures on `numbers.html` are tied to the engine by `src/engine/numbersPage.test.ts`.
 
 ## The privacy claim, and how it is held
